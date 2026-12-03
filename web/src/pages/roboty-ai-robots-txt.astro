@@ -1,0 +1,27 @@
+---
+import StronaNarzedzia from '../components/StronaNarzedzia.astro';
+const faq = [
+  { q: 'Czy zablokowanie GPTBota usuwa stronę z ChatGPT?', a: 'Nie do końca. GPTBot zbiera dane do trenowania modeli. Za wyszukiwanie w ChatGPT odpowiada OAI-SearchBot, a za wejścia na prośbę użytkownika ChatGPT-User. Można zablokować trenowanie i jednocześnie pozostać widocznym w wyszukiwarce ChatGPT.' },
+  { q: 'Czy Google-Extended wpływa na wyniki Google i AI Overviews?', a: 'Nie. Google-Extended decyduje o wykorzystaniu treści do trenowania Gemini. Wyniki wyszukiwania i AI Overviews korzystają z Googlebota.' },
+  { q: 'Jak zablokować trenowanie AI, ale zostać w wyszukiwarkach AI?', a: 'W robots.txt dodaj osobne grupy z Disallow: / dla GPTBot, ClaudeBot, Google-Extended i CCBot, a nie blokuj OAI-SearchBot, PerplexityBot, Claude-SearchBot ani Googlebota.' },
+  { q: 'Czy roboty AI zawsze przestrzegają robots.txt?', a: 'Główni dostawcy deklarują, że tak. robots.txt to jednak prośba, a nie zabezpieczenie: nie chroni treści przed robotami, które go ignorują.' },
+];
+---
+<StronaNarzedzia
+  title="Roboty AI w robots.txt: czy ChatGPT widzi Twoją stronę · WebMeter"
+  description="Sprawdź, czy robots.txt Twojej strony wpuszcza wyszukiwarki AI (ChatGPT, Perplexity, Claude) i roboty Google, a blokuje tylko to, co chcesz. Darmowy tester."
+  kicker="Darmowe narzędzie" h1="Czy ChatGPT i Perplexity widzą Twoją stronę?"
+  lead="Sprawdzamy robots.txt pod kątem 11 robotów: wyszukiwarek AI, Google, Binga i robotów zbierających dane do trenowania modeli."
+  typ="roboty" przycisk="Sprawdź roboty" nazwaNarzedzia="Tester robotów AI" faq={faq}>
+  <h2>Dwa rodzaje robotów AI</h2>
+  <p>Wiele stron blokuje „AI” jednym ruchem i przy okazji znika z odpowiedzi czatów, w których ich klienci szukają porad i firm. Warto rozróżnić:</p>
+  <ul>
+    <li><strong>Roboty wyszukiwarek AI</strong> (OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, Claude-User): pobierają stronę, gdy ktoś zadaje pytanie, i mogą ją zacytować z linkiem. Blokując je, rezygnujesz z tego ruchu.</li>
+    <li><strong>Roboty trenujące</strong> (GPTBot, ClaudeBot, Google-Extended, CCBot): zbierają treści do trenowania modeli. Blokada to Twój świadomy wybór i nie wpływa na wyszukiwanie.</li>
+  </ul>
+  <h2>Przykładowy robots.txt: widoczny w AI, bez trenowania</h2>
+  <p><code>User-agent: GPTBot</code> / <code>Disallow: /</code><br><code>User-agent: ClaudeBot</code> / <code>Disallow: /</code><br><code>User-agent: Google-Extended</code> / <code>Disallow: /</code><br><code>User-agent: CCBot</code> / <code>Disallow: /</code><br><code>User-agent: *</code> / <code>Allow: /</code><br><code>Sitemap: https://twojadomena.pl/sitemap.xml</code></p>
+  <p>Każda para to osobna grupa w pliku: linia <code>User-agent</code>, pod nią <code>Disallow</code> albo <code>Allow</code>.</p>
+  <h2>Sam dostęp to nie wszystko</h2>
+  <p>Żeby AI chętnie cytowało stronę, pomagają też dane strukturalne (JSON-LD), pytania z krótkimi odpowiedziami w nagłówkach i plik <a href="/llms-txt">llms.txt</a>. Wszystko to sprawdza <a href="/">pełny audyt</a> w kategorii widoczności w AI.</p>
+</StronaNarzedzia>

@@ -1,0 +1,26 @@
+---
+import StronaNarzedzia from '../components/StronaNarzedzia.astro';
+const faq = [
+  { q: 'Co to jest llms.txt?', a: 'To plik tekstowy w formacie Markdown umieszczany pod adresem /llms.txt. Zawiera krótki opis strony i listę najważniejszych podstron, żeby modele językowe i agenci AI szybciej zrozumieli, o czym jest serwis.' },
+  { q: 'Czy ChatGPT i Google czytają llms.txt?', a: 'Nie ma oficjalnego potwierdzenia, że główne wyszukiwarki AI używają go przy odpowiedziach. To propozycja standardu z 2024 roku. Plik kosztuje kilka minut pracy, więc warto go mieć, ale nie zastąpi dobrej treści i danych strukturalnych.' },
+  { q: 'Czym llms.txt różni się od robots.txt i sitemap.xml?', a: 'robots.txt mówi robotom, gdzie mogą wchodzić. sitemap.xml wymienia wszystkie adresy dla wyszukiwarek. llms.txt to krótki, czytelny opis serwisu i wybór najważniejszych stron z myślą o modelach AI.' },
+  { q: 'Gdzie umieścić plik llms.txt?', a: 'W katalogu głównym domeny, tak żeby otwierał się pod adresem https://twojadomena.pl/llms.txt, jako zwykły tekst w kodowaniu UTF-8.' },
+];
+---
+<StronaNarzedzia
+  title="llms.txt: co to jest, tester i generator · WebMeter"
+  description="Sprawdź, czy strona ma plik llms.txt, i wygeneruj gotowy szkic na podstawie mapy strony. Czym jest llms.txt i czy warto go mieć, po polsku."
+  kicker="Darmowe narzędzie i generator" h1="llms.txt: sprawdź i wygeneruj"
+  lead="Sprawdzimy, czy strona ma plik llms.txt w poprawnym formacie, i przygotujemy szkic na podstawie jej mapy strony. Do edycji, skopiowania albo pobrania."
+  typ="llms" przycisk="Sprawdź i wygeneruj" nazwaNarzedzia="Tester i generator llms.txt" faq={faq}>
+  <h2>Jak wygląda dobry llms.txt</h2>
+  <ol>
+    <li>Nagłówek <code># Nazwa serwisu</code>.</li>
+    <li>Cytat <code>&gt; Jedno-dwa zdania: czym się zajmujesz i dla kogo.</code></li>
+    <li>Kilka zdań konkretów: oferta, obszar działania, kontakt.</li>
+    <li>Sekcje <code>## …</code> z listą linków do najważniejszych stron, każdy z krótkim opisem.</li>
+  </ol>
+  <p>Generator wypełnia nagłówek i opis ze strony głównej, a listę stron bierze z mapy strony. Przed wgraniem uzupełnij opis i nazwy linków, bo automat zgaduje je z adresów.</p>
+  <h2>Uczciwie o skuteczności</h2>
+  <p>llms.txt zaproponował Jeremy Howard we wrześniu 2024 roku. Część firm AI publikuje własne pliki i niektóre narzędzia dla programistów z nich korzystają. Nie ma jednak potwierdzenia, że ChatGPT, Gemini czy Perplexity biorą go pod uwagę przy odpowiedziach. Dlatego w <a href="/">pełnym audycie</a> ma niską wagę. Dużo więcej dają <a href="/roboty-ai-robots-txt">dostęp robotów AI</a>, dane strukturalne i treść z konkretnymi odpowiedziami.</p>
+</StronaNarzedzia>

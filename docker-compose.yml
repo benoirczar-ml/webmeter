@@ -1,0 +1,80 @@
+# WebMeter na VPS. Uruchomienie: docker compose up -d --build
+# Na zewnątrz wychodzi tylko Caddy. Każda usługa ma limit pamięci i CPU (budżet: docs/PLAN.md).
+# Sieci: web (Caddy <-> API, internet dla API), wewn (tylko baza, bez internetu), skaner (internet dla workera,
+# z firewallem blokującym sieci prywatne: infra/firewall-docker.sh).
+
+x-logi: &logi
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    env_file: .env
+    volumes:
+      - ./infra:/etc/caddy:ro   # katalog, nie plik: rsync podmienia plik (nowy inode), mount pojedynczego pliku tego nie widzi
+      - ./web/dist:/srv/web:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [web]
+    mem_limit: 96m
+    cpus: 0.5
+    <<: *logi
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: webmeter
+      POSTGRES_USER: webmeter
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ustaw POSTGRES_PASSWORD w .env}
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=30"]
+    volumes: [ "pg_data:/var/lib/postgresql/data" ]
+    networks: [wewn]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U webmeter"], interval: 5s, retries: 10 }
+    mem_limit: 512m
+    cpus: 0.5
+    <<: *logi
+
+  api:
+    build: { context: ./server, dockerfile: Dockerfile.api }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://webmeter:${POSTGRES_PASSWORD}@db:5432/webmeter
+    depends_on: { db: { condition: service_healthy } }
+    networks: [web, wewn]
+    mem_limit: 256m
+    cpus: 0.5
+    <<: *logi
+
+  worker:
+    build: { context: ./server, dockerfile: Dockerfile.worker }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://webmeter:${POSTGRES_PASSWORD}@db:5432/webmeter
+      CONCURRENCY: 1   # 1 skan naraz; po upgradzie VPS: 2
+    depends_on: { db: { condition: service_healthy } }
+    networks: [skaner, wewn]
+    shm_size: 256m
+    mem_limit: 1536m
+    cpus: 1.5
+    <<: *logi
+
+networks:
+  web: {}
+  wewn: { internal: true }
+  skaner:
+    driver: bridge
+    driver_opts: { com.docker.network.bridge.name: br-skaner }
+    ipam: { config: [ { subnet: 172.31.200.0/24 } ] }
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pg_data:

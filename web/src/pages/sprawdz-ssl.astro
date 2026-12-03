@@ -1,0 +1,32 @@
+---
+import StronaNarzedzia from '../components/StronaNarzedzia.astro';
+const faq = [
+  { q: 'Jak sprawdzić, czy strona ma certyfikat SSL?', a: 'Najprościej wpisz adres w narzędziu powyżej. W przeglądarce możesz też kliknąć ikonę obok adresu strony: jeśli połączenie jest bezpieczne, zobaczysz informacje o certyfikacie i jego wystawcy.' },
+  { q: 'Co się stanie, gdy certyfikat SSL wygaśnie?', a: 'Przeglądarki pokażą pełnoekranowe ostrzeżenie, a większość odwiedzających zrezygnuje z wejścia. Certyfikaty Let’s Encrypt ważne są 90 dni, więc kluczowe jest automatyczne odnawianie.' },
+  { q: 'Czy darmowy certyfikat SSL jest gorszy od płatnego?', a: 'Pod względem szyfrowania nie. Darmowe certyfikaty Let’s Encrypt zabezpieczają połączenie tak samo jak płatne certyfikaty DV. Płatne certyfikaty OV i EV dodatkowo potwierdzają dane firmy, ale przeglądarki nie wyróżniają ich już w pasku adresu.' },
+  { q: 'Czym jest HSTS?', a: 'To nagłówek, który każe przeglądarce zawsze łączyć się ze stroną przez HTTPS, nawet gdy ktoś wpisze adres z http://. Chroni przed przechwyceniem pierwszego, niezabezpieczonego połączenia.' },
+];
+---
+<StronaNarzedzia
+  title="Sprawdź certyfikat SSL strony: test SSL online · WebMeter"
+  description="Sprawdź certyfikat SSL dowolnej strony: ważność i datę wygaśnięcia, wystawcę, wersję TLS, przekierowanie na HTTPS i HSTS. Darmowo, bez rejestracji."
+  kicker="Darmowe narzędzie" h1="Sprawdź certyfikat SSL strony"
+  lead="Ważność i data wygaśnięcia certyfikatu, wystawca, wersja protokołu TLS, przekierowanie z http na https i nagłówek HSTS. Wszystko w kilka sekund."
+  typ="ssl" przycisk="Sprawdź SSL" nazwaNarzedzia="Test SSL" faq={faq}>
+  <h2>Co sprawdzamy</h2>
+  <ul>
+    <li><strong>Ważność certyfikatu</strong>: czy przeglądarki mu ufają, kto go wystawił i ile dni zostało do wygaśnięcia. Ostrzegamy, gdy zostało mniej niż 14 dni.</li>
+    <li><strong>Nazwy w certyfikacie</strong>: czy certyfikat obejmuje adres, pod którym działa strona (np. z www i bez).</li>
+    <li><strong>Wersja TLS</strong>: bezpieczne są TLS 1.2 i 1.3. Starsze wersje są wycofane.</li>
+    <li><strong>Przekierowanie na HTTPS</strong>: czy wejście przez http:// trafia na bezpieczną wersję strony.</li>
+    <li><strong>HSTS</strong>: czy przeglądarka dostaje polecenie, by zawsze używać HTTPS.</li>
+  </ul>
+  <h2>Najczęstsze problemy z SSL i jak je naprawić</h2>
+  <h3>Certyfikat wygasa, bo nie odnawia się sam</h3>
+  <p>Certyfikaty Let’s Encrypt trzeba odnawiać co kilka tygodni. Na hostingu współdzielonym włącz automatyczne odnawianie w panelu, na własnym serwerze sprawdź, czy działa certbot albo serwer WWW z wbudowanym odnawianiem (np. Caddy).</p>
+  <h3>Certyfikat nie obejmuje wersji z www</h3>
+  <p>Jeśli strona działa pod <code>www.twojadomena.pl</code> i <code>twojadomena.pl</code>, certyfikat musi zawierać obie nazwy. Inaczej część odwiedzających zobaczy ostrzeżenie.</p>
+  <h3>Strona działa, ale przeglądarka pokazuje „niezabezpieczona”</h3>
+  <p>To zwykle mieszana zawartość: strona przez HTTPS wczytuje obrazy albo skrypty przez http://. Zmień te adresy na https:// albo na względne.</p>
+  <p>Certyfikat to dopiero początek bezpieczeństwa. <a href="/">Pełny audyt</a> sprawdzi też nagłówki, ochronę poczty (SPF, DMARC) i trackery uruchamiane przed zgodą na cookies.</p>
+</StronaNarzedzia>

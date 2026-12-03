@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import { site } from '../lib/site';
+---
+<Base title="WebMeterBot · WebMeter" description="Czym jest WebMeterBot, kiedy odwiedza stronę, co dokładnie pobiera i jak wyłączyć swoją domenę z badań.">
+  <Prose kicker="Dla właścicieli stron" tytul="WebMeterBot" aktualizacja={site.regulaminWersja}>
+    <p>WebMeterBot odwiedza stronę tylko wtedy, gdy ktoś zleci jej sprawdzenie w serwisie WebMeter: pełny audyt albo jedno z szybkich narzędzi. Sam nie chodzi po internecie i nie indeksuje stron. Przedstawia się jako:</p>
+    <p><code>Mozilla/5.0 (compatible; WebMeterBot/1.0; +https://webmeter.pl/bot)</code></p>
+
+    <h2>Skąd przychodzi</h2>
+    <p>Z naszego serwera w Niemczech (OVHcloud), adres IPv4 <code>57.131.137.93</code>. Pomiar szybkości wykonuje dodatkowo Google PageSpeed Insights, który przychodzi z adresów Google i przedstawia się jako Lighthouse.</p>
+
+    <h2>Co dokładnie pobiera</h2>
+    <ul>
+      <li>Stronę główną (przez https:// i raz przez http://, żeby sprawdzić przekierowanie), certyfikat TLS i publiczne rekordy DNS domeny: MX, TXT, <code>_dmarc</code>, CAA.</li>
+      <li>Pliki <code>/robots.txt</code>, <code>/llms.txt</code> i mapę strony (<code>/sitemap.xml</code> albo adres z robots.txt).</li>
+      <li>Raz otwiera stronę główną w przeglądarce Chromium, tak jak zwykły odwiedzający, który nie kliknął banera cookies. Przeglądarka ładuje wtedy wszystko, co strona sama ładuje, także skrypty firm trzecich.</li>
+      <li>Tylko gdy strona działa na WordPressie: publiczne pliki <code>readme.txt</code> wykrytych wtyczek i <code>style.css</code> motywu (żeby odczytać wersje), kanał <code>/feed/</code> (gdy wersja WordPressa nie jest widoczna na stronie), <code>/wp-json/wp/v2/users</code>, <code>/xmlrpc.php</code> (zwykłym zapytaniem GET) i <code>/wp-content/uploads/</code>.</li>
+      <li>Tylko gdy strona jest sklepem internetowym: do trzech podstron z dokumentami podlinkowanych na stronie głównej (regulamin, kontakt, zwroty) i do czterech stron produktów, żeby sprawdzić dane sprzedawcy, prawo odstąpienia i informację o najniższej cenie przy promocjach. Bez dodawania do koszyka.</li>
+    </ul>
+
+    <h2>Czego nie robi</h2>
+    <ul>
+      <li>Nie loguje się, nie wypełnia i nie wysyła formularzy, nie klika banerów zgód i nie wysyła żadnych danych do strony.</li>
+      <li>Nie testuje zabezpieczeń, nie zgaduje ukrytych adresów i nie szuka kopii zapasowych, plików <code>.env</code>, katalogów <code>.git</code> ani paneli administracyjnych.</li>
+      <li>Nie zapisuje na stronie żadnych plików i niczego na niej nie zmienia.</li>
+      <li>Nie pobiera podstron poza wymienionymi wyżej i nie dodaje niczego do koszyka.</li>
+    </ul>
+
+    <h2>Ile razy</h2>
+    <p>Pełny audyt jednej domeny wykonujemy najwyżej raz na 24 godziny: kolejne zlecenia dostają zapisany wynik. Szybkie narzędzia nie mają takiej pamięci, ale każde połączenie może z nich skorzystać najwyżej 30 razy na godzinę.</p>
+
+    <h2>A robots.txt?</h2>
+    <p>WebMeterBot działa na żądanie konkretnej osoby, jak przeglądarka albo narzędzia typu PageSpeed Insights, więc nie stosuje się do zakazów z robots.txt (sam plik pobieramy, bo oceniamy jego treść). Jeśli nie chcesz, żebyśmy badali Twoją domenę, poproś o wyłączenie (poniżej): to działa pewniej niż robots.txt.</p>
+
+    <h2>Jak wyłączyć domenę z badań</h2>
+    <p>Napisz na <a href={`mailto:${site.email}`}>{site.email}</a> z adresu w swojej domenie albo w inny sposób pokaż, że to Twoja domena. Dopiszemy ją do listy wyłączeń: nie będzie można zlecić jej audytu ani sprawdzić jej szybkimi narzędziami, a zapisane wyniki usuniemy. Same wyniki możesz też usunąć od razu na stronie <a href="/usun">Usuń historię domeny</a>. Możesz również zablokować u siebie nasz adres IP albo nazwę bota.</p>
+
+    <h2>Co zapisujemy o Twojej stronie</h2>
+    <p>Wynik pełnego audytu przechowujemy przy nazwie domeny przez 12 miesięcy. Wyniki szybkich narzędzi nie są zapisywane. Szczegóły, także o danych osobowych, które mogą znaleźć się na badanej stronie: <a href="/polityka-prywatnosci">polityka prywatności</a>.</p>
+  </Prose>
+</Base>

@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Nie ma takiej strony · WebMeter" description="Ta strona nie istnieje.">
+  <section class="wrap nf">
+    <p class="kicker mono">Błąd 404</p>
+    <h1>Tu nic nie zmierzymy.</h1>
+    <p>Tej strony nie ma. <a href="/">Wróć na stronę główną</a>.</p>
+  </section>
+</Base>
+<style>
+  .nf { padding-top: 120px; padding-bottom: 160px; display: flex; flex-direction: column; gap: 20px; }
+  h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 600; }
+  .nf a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+</style>

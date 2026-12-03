@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import { site } from '../lib/site';
+---
+<Base title="Wycofanie zgody na wiadomości · WebMeter" description="Wycofaj zgodę na wiadomości e-mail od WebMeter." noindex>
+  <Prose kicker="Twoje dane" tytul="Wycofanie zgody na wiadomości">
+    <p id="wypisz-stan" role="status">Sprawdzam link…</p>
+    <p>Wycofanie zgody nie wpływa na zgodność z prawem wiadomości wysłanych wcześniej. Linki do raportów, które już masz, działają dalej do końca swojej ważności (30 dni).</p>
+    <p>Link nie działa? Napisz na <a href={`mailto:${site.email}`}>{site.email}</a>, a wycofamy zgodę ręcznie.</p>
+  </Prose>
+</Base>
+<script>
+  const stan = document.getElementById('wypisz-stan') as HTMLParagraphElement;
+  const token = new URLSearchParams(location.search).get('t') ?? '';
+  // Wycofanie wymaga kliknięcia (a nie samego wejścia), żeby programy pocztowe sprawdzające linki nie wypisywały za użytkownika.
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) {
+    stan.textContent = 'Ten link jest niepełny. Skopiuj cały link z wiadomości albo napisz do nas.';
+  } else {
+    stan.textContent = '';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'wypisz'; b.textContent = 'Wycofuję zgodę na wiadomości';
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      const r = await fetch('/api/wypisz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) }).catch(() => null);
+      const j = r ? await r.json().catch(() => ({})) : {};
+      b.remove();
+      stan.textContent = r?.ok ? (j.wypisano ? 'Gotowe. Zgoda wycofana, usunęliśmy Twój adres z listy wiadomości.' : 'Ta zgoda była już wycofana. Nie wyślemy Ci więcej wiadomości.') : (j.blad ?? 'Nie udało się. Spróbuj ponownie albo napisz do nas.');
+    });
+    stan.after(b);
+  }
+</script>
+<style>
+  :global(.wypisz) { min-height: 48px; padding: 0 24px; margin: 8px 0 16px; border: 1px solid var(--accent); border-radius: var(--radius); background: transparent; color: var(--accent); font: 600 1rem var(--font-body); cursor: pointer; }
+  #wypisz-stan { color: var(--text-strong); }
+</style>

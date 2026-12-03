@@ -1,0 +1,149 @@
+---
+import { site } from '../lib/site';
+---
+<div class="skan">
+  <form id="skan-form" class="scan" novalidate>
+    <div class="fields">
+      <label>Adres strony<input name="domena" type="text" inputmode="url" autocomplete="url" placeholder="twojastrona.pl" class="mono" required></label>
+      <label>E-mail na raport<input name="email" type="email" autocomplete="email" placeholder="ty@firma.pl" required></label>
+    </div>
+    <label class="check"><input type="checkbox" name="regulamin" required><span>Akceptuję <a href="/regulamin">regulamin</a> (wymagane)</span></label>
+    <label class="check"><input type="checkbox" name="marketing"><span>Zgadzam się na otrzymywanie e-mailem od Jarosława Katy (WebMeter) przypomnień o ponownym pomiarze oraz informacji o nowych funkcjach i usługach WebMeter. Zgodę mogę wycofać w każdej chwili. (dobrowolne)</span></label>
+    <p class="info-dane">Adres e-mail wykorzystamy, żeby wysłać link do raportu. Kto przetwarza dane, po co i jak długo: <a href="/polityka-prywatnosci">polityka prywatności</a>.</p>
+    <div id="ts" class="ts" data-sitekey={site.turnstileSiteKey}></div>
+    <button type="submit">Zmierz stronę</button>
+    <p id="skan-blad" class="blad" role="alert" hidden></p>
+  </form>
+
+  <section id="skan-postep" class="postep" aria-live="polite" hidden>
+    <p class="kicker">Pomiar w toku</p>
+    <p class="domena mono" id="postep-domena"></p>
+    <ol class="kroki">
+      <li data-krok="kolejka">W kolejce</li>
+      <li data-krok="pobieranie">Pobieranie strony, DNS i certyfikat</li>
+      <li data-krok="przegladarka">Przeglądarka: szybkość, trackery, dostępność, silnik strony</li>
+      <li data-krok="analiza">Analiza i wynik</li>
+    </ol>
+    <p id="postep-info" class="info">Zwykle trwa to 15–40 sekund. Raport otworzy się tutaj, a link wyślemy też na e-mail.</p>
+  </section>
+</div>
+
+<script>
+  const form = document.getElementById('skan-form') as HTMLFormElement;
+  const blad = document.getElementById('skan-blad') as HTMLParagraphElement;
+  const panel = document.getElementById('skan-postep') as HTMLElement;
+  const kolejnosc = ['kolejka', 'pobieranie', 'przegladarka', 'analiza'];
+
+  // Turnstile ładujemy dopiero, gdy ktoś zaczyna wypełniać formularz: strona startuje lżejsza i bez przesunięć układu.
+  type TS = { render: (el: string | HTMLElement, o: object) => string; getResponse: (id: string) => string | undefined; reset: (id: string) => void };
+  let tsId: string | null = null; let tsLadowanie: Promise<void> | null = null;
+  function zaladujTurnstile(): Promise<void> {
+    if (tsLadowanie) return tsLadowanie;
+    tsLadowanie = new Promise((ok) => {
+      (window as unknown as { onTs: () => void }).onTs = () => {
+        const ts = (window as unknown as { turnstile: TS }).turnstile;
+        const box = document.getElementById('ts') as HTMLElement;
+        tsId = ts.render(box, { sitekey: box.dataset.sitekey, theme: 'dark', language: 'pl', size: 'flexible' });
+        ok();
+      };
+      const sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTs';
+      sc.async = true; document.head.append(sc);
+    });
+    return tsLadowanie;
+  }
+  form.addEventListener('focusin', () => { zaladujTurnstile(); }, { once: true });
+  const tsToken = () => (tsId ? (window as unknown as { turnstile: TS }).turnstile.getResponse(tsId) : undefined);
+
+  function pokazBlad(t: string) { blad.textContent = t; blad.hidden = false; }
+  function ustawKrok(krok: string) {
+    const i = kolejnosc.indexOf(krok);
+    panel.querySelectorAll<HTMLLIElement>('[data-krok]').forEach((li, j) => {
+      li.classList.toggle('zrobione', j < i);
+      li.classList.toggle('teraz', j === i);
+    });
+  }
+  function etapNaKrok(status: string, etap: string | null): string {
+    if (status === 'kolejka') return 'kolejka';
+    if (!etap || etap === 'start' || etap === 'pobieranie') return 'pobieranie';
+    if (etap === 'przegladarka') return 'przegladarka';
+    return 'analiza';
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    blad.hidden = true;
+    const d = new FormData(form);
+    if (!String(d.get('domena') ?? '').trim()) return pokazBlad('Podaj adres strony.');
+    if (!String(d.get('email') ?? '').trim()) return pokazBlad('Podaj adres e-mail, na który wyślemy raport.');
+    if (!d.get('regulamin')) return pokazBlad('Zaakceptuj regulamin.');
+    const przycisk = form.querySelector('button') as HTMLButtonElement;
+    przycisk.disabled = true; przycisk.textContent = 'Wysyłanie…';
+    await zaladujTurnstile();
+    for (let i = 0; i < 20 && !tsToken(); i++) await new Promise((r) => setTimeout(r, 250)); // weryfikacja zwykle przechodzi sama w 1–2 s
+    if (!tsToken()) { pokazBlad('Potwierdź, że jesteś człowiekiem (pole Cloudflare powyżej).'); przycisk.disabled = false; przycisk.textContent = 'Zmierz stronę'; return; }
+    try {
+      const r = await fetch('/api/skan', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          domena: d.get('domena'), email: d.get('email'), regulamin: true, marketing: !!d.get('marketing'),
+          turnstile: tsToken(),
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.blad ?? 'Coś poszło nie tak. Spróbuj ponownie za chwilę.');
+      form.hidden = true; panel.hidden = false;
+      (document.getElementById('postep-domena') as HTMLElement).textContent = String(d.get('domena'));
+      ustawKrok(j.status === 'gotowy' ? 'analiza' : 'kolejka');
+      const info = document.getElementById('postep-info') as HTMLElement;
+      // Raport od razu w przeglądarce; kopia linku idzie też mailem.
+      const koniec = () => { info.textContent = 'Gotowe. Otwieram raport…'; panel.classList.add('gotowe'); setTimeout(() => { location.href = `/raport?t=${encodeURIComponent(j.token)}`; }, 600); };
+      if (j.status === 'gotowy') { ustawKrok('analiza'); koniec(); return; }
+      const zrodlo = new EventSource(`/api/skan/${j.id}/postep`);
+      zrodlo.onmessage = (ev) => {
+        const s = JSON.parse(ev.data);
+        if (s.status === 'kolejka' && s.przed > 0) info.textContent = `W kolejce przed Tobą: ${s.przed}.`;
+        ustawKrok(etapNaKrok(s.status, s.etap));
+        if (s.status === 'gotowy') { zrodlo.close(); panel.querySelectorAll('li').forEach((li) => { li.classList.add('zrobione'); li.classList.remove('teraz'); }); koniec(); }
+        if (s.status === 'blad') { zrodlo.close(); info.textContent = 'Nie udało się zbadać strony. Szczegóły wysłaliśmy mailem.'; }
+      };
+      zrodlo.onerror = () => { zrodlo.close(); info.textContent = `Połączenie przerwane, ale pomiar trwa dalej. Link do raportu przyjdzie na ${d.get('email')}.`; };
+    } catch (err) {
+      pokazBlad((err as Error).message);
+      przycisk.disabled = false; przycisk.textContent = 'Zmierz stronę';
+      if (tsId) (window as unknown as { turnstile: TS }).turnstile.reset(tsId);
+    }
+  });
+</script>
+
+<style>
+  .skan { max-width: 35rem; }
+  .scan { display: flex; flex-direction: column; gap: 14px; }
+  .fields { display: flex; flex-wrap: wrap; gap: 12px; }
+  .fields label { flex: 1 1 13rem; display: flex; flex-direction: column; gap: 6px; font-size: 0.8125rem; color: var(--muted); }
+  input[type=text], input[type=email] { height: 52px; padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--field); color: var(--text-strong); font-size: 1rem; }
+  input[type=email] { font-family: var(--font-body); }
+  input::placeholder { color: #6B7684; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.875rem; line-height: 1.5; color: #C9D1DB; }
+  .check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+  .check a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .info-dane { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
+  .info-dane a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  .ts { height: 65px; }
+  button { align-self: flex-start; min-height: 52px; padding: 0 28px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: 600 1rem var(--font-body); cursor: pointer; }
+  button:disabled { opacity: 0.6; cursor: progress; }
+  .blad { color: var(--warn); font-size: 0.9375rem; }
+  .postep { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .domena { color: var(--text-strong); font-size: 1.125rem; }
+  .kroki { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .kroki li { position: relative; padding-left: 30px; color: var(--subtle); }
+  .kroki li::before { content: ''; position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-strong); }
+  .kroki li.teraz { color: var(--text-strong); }
+  .kroki li.teraz::before { border-color: var(--accent); border-right-color: transparent; animation: obrot 0.9s linear infinite; }
+  .kroki li.zrobione { color: #C9D1DB; }
+  .kroki li.zrobione::before { background: var(--accent); border-color: var(--accent); }
+  .info { color: var(--muted); font-size: 0.9375rem; }
+  .gotowe .info { color: var(--accent); }
+  @keyframes obrot { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .kroki li.teraz::before { animation: none; } }
+</style>

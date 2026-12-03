@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+---
+<Base title="Usuń historię domeny · WebMeter" description="Usuń zapisane wyniki audytów swojej domeny." noindex>
+  <Prose kicker="Twoje dane" tytul="Usuń historię domeny">
+    <p>Usuniemy wszystkie zapisane pomiary podanej domeny razem z powiązanymi zleceniami i linkami do raportów, także zleconymi przez inne osoby. Tej operacji nie da się cofnąć.</p>
+    <form id="usun-form" class="usun" novalidate>
+      <label>Adres strony<input name="domena" type="text" inputmode="url" placeholder="twojastrona.pl" class="mono" required></label>
+      <button type="submit">Usuń historię</button>
+      <p id="usun-wynik" role="status"></p>
+    </form>
+    <h2>Chcesz, żebyśmy w ogóle nie badali Twojej domeny?</h2>
+    <p>Usunięcie historii nie blokuje kolejnych sprawdzeń. Jeśli chcesz wyłączyć domenę z badań na stałe, napisz na <a href="mailto:kontakt@webmeter.pl">kontakt@webmeter.pl</a> z adresu w tej domenie albo w inny sposób pokaż, że jest Twoja. Szczegóły na stronie <a href="/bot">WebMeterBot</a>.</p>
+    <h2>Wycofanie zgody na wiadomości</h2>
+    <p>Użyj linku „Wycofaj zgodę na wiadomości” z dowolnej wiadomości od nas albo napisz na <a href="mailto:kontakt@webmeter.pl">kontakt@webmeter.pl</a>. Usunięcie historii domeny nie wycofuje zgody, bo to osobne dane.</p>
+  </Prose>
+</Base>
+<script>
+  const f = document.getElementById('usun-form') as HTMLFormElement;
+  const wynik = document.getElementById('usun-wynik') as HTMLParagraphElement;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const domena = String(new FormData(f).get('domena') ?? '').trim();
+    if (!domena) { wynik.textContent = 'Podaj adres strony.'; return; }
+    const r = await fetch('/api/usun', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ domena }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    wynik.textContent = r?.ok ? (j.usunieto ? `Usunięto pomiary: ${j.usunieto}.` : 'Nie mieliśmy zapisanych pomiarów tej domeny.') : (j.blad ?? 'Nie udało się. Spróbuj ponownie później.');
+  });
+</script>
+<style>
+  .usun { display: flex; flex-direction: column; gap: 14px; max-width: 28rem; margin-top: 8px; }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8125rem; color: var(--muted); }
+  input { height: 52px; padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--field); color: var(--text-strong); font-size: 1rem; }
+  button { align-self: flex-start; min-height: 48px; padding: 0 24px; border: 1px solid var(--warn); border-radius: var(--radius); background: transparent; color: var(--warn); font: 600 1rem var(--font-body); cursor: pointer; }
+  #usun-wynik { color: var(--accent); }
+</style>

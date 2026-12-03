@@ -1,0 +1,18 @@
+{
+  "name": "webmeter-web",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --port 4321",
+    "audyt": "astro build && node ../../_studio/narzedzia/audyt.mjs dist"
+  },
+  "dependencies": {
+    "astro": "^7.4.14",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/space-grotesk": "^5.3.0"
+  }
+}

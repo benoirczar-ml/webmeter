@@ -1,0 +1,31 @@
+---
+import { site } from '../lib/site';
+const facts = ['Pomiar z serwera w Niemczech', 'Core Web Vitals z danych Google', 'Metodologia jawna', 'Tylko skanowanie pasywne'];
+const linki = [
+  { href: '/o-webmeter', t: 'Kto za tym stoi' },
+  { href: '/jak-mierzymy', t: 'Jak mierzymy' },
+  { href: '/regulamin', t: 'Regulamin' },
+  { href: '/polityka-prywatnosci', t: 'Polityka prywatności' },
+  { href: '/zgodnosc-z-przepisami', t: 'Zgodność z przepisami' },
+  { href: '/usun', t: 'Usuń historię domeny' },
+  { href: '/bot', t: 'WebMeterBot' },
+];
+---
+<footer class="wrap">
+  <ul class="facts mono">
+    {facts.map((f) => <li>{f}</li>)}
+  </ul>
+  <nav aria-label="Informacje" class="linki">
+    {linki.map((l) => <a href={l.href}>{l.t}</a>)}
+    <a href={`mailto:${site.email}`}>{site.email}</a>
+  </nav>
+  <p class="copy">© {new Date().getFullYear()} WebMeter</p>
+</footer>
+<style>
+  footer { padding-top: 24px; padding-bottom: 48px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 40px; }
+  .facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 40px; font-size: 0.8125rem; color: var(--subtle); width: 100%; }
+  .linki { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 0.875rem; }
+  .linki a { padding: 10px 0; color: var(--muted); }
+  .linki a:hover { color: var(--text-strong); }
+  .copy { font-size: 0.8125rem; color: var(--subtle); align-self: center; }
+</style>

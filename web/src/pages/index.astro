@@ -1,0 +1,167 @@
+---
+import Base from '../layouts/Base.astro';
+import Gauge from '../components/Gauge.astro';
+import ScanForm from '../components/ScanForm.astro';
+import { site } from '../lib/site';
+
+// Przykładowe wartości tylko do podglądu raportu (oznaczone na stronie jako przykład).
+const sample = [
+  { name: 'Szybkość i SEO', v: 81 },
+  { name: 'AI SEO', v: 64 },
+  { name: 'Bezpieczeństwo', v: 58 },
+  { name: 'Widoczność lokalna', v: 77 },
+  { name: 'Dostępność', v: 80 },
+];
+
+const categories = [
+  { id: '01', name: 'Szybkość i SEO techniczne', items: ['Czas odpowiedzi serwera i waga strony', 'Core Web Vitals z danych Google (telefon i komputer)', 'Tytuł, opis, nagłówki H1–H3, canonical, przypadkowy noindex', 'Opisy obrazów i nowoczesne formaty WebP / AVIF'] },
+  { id: '02', name: 'Widoczność w AI', items: ['Dostęp botów AI w robots.txt (GPTBot, ClaudeBot, PerplexityBot, Google-Extended)', 'Dane strukturalne JSON-LD, z których AI bierze fakty', 'Pytania w nagłówkach z krótkimi odpowiedziami do cytowania', 'Plik llms.txt (propozycja standardu, niska waga)'] },
+  { id: '03', name: 'Bezpieczeństwo i zaufanie', items: ['Trackery uruchamiane przed zgodą na cookies (RODO)', 'Ochrona poczty: SPF i polityka DMARC', 'Certyfikat SSL, wymuszone HTTPS, nagłówki bezpieczeństwa', 'Wersja WordPressa, PHP i wtyczek, znane podatności'] },
+  { id: '04', name: 'Widoczność lokalna', items: ['Spójność nazwy, adresu i telefonu z danymi strukturalnymi', 'Klikalny telefon i e-mail', 'Mapa albo link do Profilu Firmy w Google', 'Miasto w tytule i nagłówku. Dla firm bez lokalu: nie dotyczy'] },
+  { id: '05', name: 'Dostępność', items: ['Naruszenia WCAG 2.2 AA wykryte automatycznie', 'Kontrast, etykiety formularzy, opisy obrazów, język strony', 'Pogrupowane według wagi, z opisem poprawki'] },
+  { id: '06', name: 'Sklep internetowy', items: ['Dane sprzedawcy i NIP', 'Regulamin, prawo odstąpienia, reklamacje, dostawa', 'Omnibus: najniższa cena z 30 dni przy promocjach', 'Dla stron, które nie są sklepem: nie dotyczy'] },
+];
+
+const steps = [
+  { n: '1', t: 'Wpisujesz domenę i e-mail', d: 'Bez zakładania konta. Zgoda na wiadomości od nas jest osobna i dobrowolna.' },
+  { n: '2', t: 'Sprawdzamy stronę z zewnątrz', d: 'Tylko informacje publicznie dostępne dla każdego odwiedzającego. Nie testujemy zabezpieczeń.' },
+  { n: '3', t: 'Raport od razu na ekranie', d: 'Wynik ogólny, sześć kategorii (sklepu tylko dla sklepów) i lista poprawek. Link do raportu dostajesz też mailem, żeby wrócić do niego później.' },
+];
+const faq = [
+  { q: 'Ile kosztuje audyt w WebMeter?', a: 'Nic. Audyt jest bezpłatny. Wpisujesz adres strony i e-mail, a raport z wynikiem i listą poprawek otwiera się od razu po pomiarze. Link do raportu wysyłamy też na e-mail.' },
+  { q: 'Czy WebMeter coś zmienia na mojej stronie albo testuje zabezpieczenia?', a: 'Nie. Sprawdzamy wyłącznie to, co jest publicznie dostępne dla każdego odwiedzającego: kod strony, nagłówki, rekordy DNS i certyfikat. Nie próbujemy się włamywać ani niczego zapisywać na stronie.' },
+  { q: 'Skąd pochodzą wyniki szybkości?', a: 'Czas odpowiedzi mierzymy z naszego serwera w Niemczech. Wynik Lighthouse i dane o prawdziwych użytkownikach (Core Web Vitals) pochodzą z Google PageSpeed Insights. Przy każdym wyniku piszemy, skąd jest.' },
+  { q: 'Czy mogę usunąć wyniki mojej domeny?', a: 'Tak. Historię pomiarów domeny usuniesz formularzem na stronie „Usuń historię domeny”, bez zakładania konta.' },
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${site.url}/#serwis`, name: site.nazwa, url: site.url, inLanguage: 'pl', publisher: { '@id': `${site.url}/#organizacja` } },
+    { '@type': 'Organization', '@id': `${site.url}/#organizacja`, name: site.nazwa, url: site.url, logo: `${site.url}/ikona-512.png`, email: site.email,
+      founder: { '@type': 'Person', '@id': `${site.url}/o-webmeter#autor`, name: site.administrator } },
+    { '@type': 'WebApplication', name: site.nazwa, url: site.url, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: 'pl',
+      description: 'Bezpłatny audyt strony: szybkość, SEO, widoczność w AI, bezpieczeństwo, widoczność lokalna, dostępność i sklep internetowy.',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'PLN' } },
+    { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  ],
+};
+---
+<Base title="WebMeter: bezpłatny audyt strony internetowej" description="Darmowy audyt strony internetowej: szybkość, SEO, widoczność w AI, bezpieczeństwo, widoczność lokalna i dostępność. Raport z listą poprawek od razu.">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <div class="wrap hero">
+    <section class="intro" aria-labelledby="h1">
+      <p class="kicker">Bezpłatny audyt strony</p>
+      <h1 id="h1">Zmierz, jak Twoją stronę widzą Google, ludzie i AI.</h1>
+      <p class="lead">Pięć obszarów w jednym raporcie: szybkość i SEO, widoczność w AI, bezpieczeństwo, widoczność lokalna i dostępność. Przy każdym problemie piszemy, jak go naprawić.</p>
+      <ScanForm />
+    </section>
+    <aside class="card" aria-label="Przykładowy raport">
+      <div class="card-top mono"><span>przyklad-sklep.pl</span><span>przykładowy raport</span></div>
+      <div class="card-main">
+        <Gauge value={72} />
+        <p>Dobra baza. Największy zysk: <strong>trackery startują przed zgodą</strong> i <strong>brak polityki DMARC</strong>.</p>
+      </div>
+      <ul class="bars">
+        {sample.map((c) => (
+          <li>
+            <span>{c.name}</span>
+            <span class="track"><span class="fill" style={`width:${c.v}%;background:var(${c.v < 65 ? '--warn' : '--accent'})`}></span></span>
+            <span class="mono val">{c.v}</span>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  </div>
+
+  <section id="co-mierzymy" class="wrap block" aria-labelledby="h-co">
+    <p class="kicker">Co mierzymy</p>
+    <h2 id="h-co">Sześć obszarów, które realnie wpływają na to, czy ktoś Cię znajdzie i Ci zaufa.</h2>
+    <div class="cats">
+      {categories.map((c) => (
+        <article class="cat">
+          <span class="mono num">{c.id}</span>
+          <h3>{c.name}</h3>
+          <ul>{c.items.map((i) => <li>{i}</li>)}</ul>
+        </article>
+      ))}
+    </div>
+    <p class="metodologia">Każde sprawdzenie, jego wagę i progi opisujemy jawnie: <a href="/jak-mierzymy">jak mierzymy</a>.</p>
+  </section>
+
+  <section id="jak-to-dziala" class="wrap block" aria-labelledby="h-jak">
+    <p class="kicker">Jak to działa</p>
+    <h2 id="h-jak">Trzy kroki, zero instalowania.</h2>
+    <ol class="steps">
+      {steps.map((s) => (
+        <li><span class="mono step-n">{s.n}</span><h3>{s.t}</h3><p>{s.d}</p></li>
+      ))}
+    </ol>
+  </section>
+  <section id="narzedzia" class="wrap block" aria-labelledby="h-narz">
+    <p class="kicker">Szybkie narzędzia</p>
+    <h2 id="h-narz">Chcesz sprawdzić tylko jedną rzecz?</h2>
+    <ul class="narz-lista">
+      <li><a href="/test-szybkosci-strony"><b>Test szybkości strony</b><span>Lighthouse, Core Web Vitals, czas odpowiedzi serwera</span></a></li>
+      <li><a href="/sprawdz-ssl"><b>Sprawdź certyfikat SSL</b><span>Ważność, wystawca, TLS, HTTPS i HSTS</span></a></li>
+      <li><a href="/czy-strona-jest-bezpieczna"><b>Czy strona jest bezpieczna?</b><span>Lista ostrzeżeń CERT Polska, wiek domeny, SSL</span></a></li>
+      <li><a href="/czy-sklep-internetowy-jest-wiarygodny"><b>Czy sklep jest wiarygodny?</b><span>CERT Polska, NIP w rejestrze VAT, zwroty, kontakt</span></a></li>
+      <li><a href="/sprawdz-wordpress"><b>Sprawdź WordPressa</b><span>Wersja, wtyczki, znane podatności, PHP</span></a></li>
+      <li><a href="/sprawdz-dmarc-spf"><b>Sprawdź DMARC i SPF</b><span>Ochrona poczty przed podszywaniem się</span></a></li>
+      <li><a href="/roboty-ai-robots-txt"><b>Roboty AI w robots.txt</b><span>Czy ChatGPT i Perplexity widzą stronę</span></a></li>
+      <li><a href="/llms-txt"><b>llms.txt</b><span>Tester i generator</span></a></li>
+    </ul>
+  </section>
+
+  <section id="pytania" class="wrap block" aria-labelledby="h-faq">
+    <p class="kicker">Pytania</p>
+    <h2 id="h-faq">Najczęstsze pytania</h2>
+    <div class="faq">
+      {faq.map((f) => (
+        <div class="pyt"><h3>{f.q}</h3><p>{f.a}</p></div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hero { display: flex; flex-wrap: wrap; gap: 64px; align-items: center; padding-top: 72px; padding-bottom: 88px; }
+  .intro { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+  h1 { font-weight: 600; font-size: clamp(2.5rem, 5vw, 3.75rem); }
+  .lead { font-size: 1.125rem; color: var(--muted); max-width: 35rem; }
+
+  .card { flex: 1 1 420px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+  .card-top { display: flex; justify-content: space-between; gap: 12px; font-size: 0.8125rem; color: var(--subtle); }
+  .card-main { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
+  .card-main p { flex: 1 1 12rem; font-size: 0.9375rem; color: var(--muted); }
+  .card-main strong { color: var(--text-strong); font-weight: 500; }
+  .bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .bars li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 2.5rem; align-items: center; gap: 14px; font-size: 0.875rem; color: #C9D1DB; }
+  .track { height: 8px; border-radius: 4px; background: var(--line); }
+  .fill { display: block; height: 8px; border-radius: 4px; }
+  .val { color: var(--text-strong); text-align: right; }
+
+  .block { padding-top: 88px; padding-bottom: 88px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 20px; }
+  h2 { font-weight: 600; font-size: clamp(1.75rem, 3.2vw, 2.5rem); max-width: 48rem; }
+  .cats { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 16px; }
+  .metodologia { margin-top: 20px; color: var(--muted); }
+  .metodologia a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .cat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .cat .num { font-size: 0.8125rem; color: var(--accent); }
+  .cat h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
+  .cat ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 8px; font-size: 0.9375rem; color: var(--muted); }
+  .steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 32px; }
+  .steps li { display: flex; flex-direction: column; gap: 10px; }
+  .step-n { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 20px; border: 2px solid var(--accent); color: var(--accent); font-weight: 700; }
+  .steps h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
+  .steps p { color: var(--muted); font-size: 0.9375rem; }
+  .narz-lista { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 16px; }
+  .narz-lista a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; }
+  .narz-lista a:hover { border-color: var(--accent); }
+  .narz-lista b { color: var(--text-strong); font: 600 1.125rem var(--font-head); }
+  .faq { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 28px 40px; }
+  .pyt { display: flex; flex-direction: column; gap: 8px; }
+  .pyt h3 { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
+  .pyt p { color: var(--muted); font-size: 0.9375rem; }
+  @media (max-width: 30rem) { .bars li { grid-template-columns: 7.5rem minmax(0, 1fr) 2rem; gap: 10px; } }
+</style>

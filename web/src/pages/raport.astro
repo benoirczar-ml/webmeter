@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Raport WebMeter" description="Wynik audytu strony z listą poprawek." noindex={true}>
+  <div class="wrap raport" id="raport" data-stan="ladowanie">
+    <p class="stan-ladowanie mono" role="status">Wczytywanie raportu…</p>
+    <div class="stan-blad" role="alert">
+      <p class="kicker">Raport</p>
+      <h1>Nie znaleźliśmy tego raportu</h1>
+      <p id="raport-blad">Link mógł wygasnąć (raporty są dostępne 30 dni) albo jest niepełny. Możesz <a href="/">zmierzyć stronę ponownie</a>.</p>
+    </div>
+    <div class="stan-ok" id="raport-tresc"></div>
+  </div>
+</Base>
+<script>
+  import '../scripts/raport.ts';
+</script>
+<style>
+  .raport { padding-top: 56px; padding-bottom: 96px; min-height: 60vh; }
+  .stan-ladowanie, .stan-blad, .stan-ok { display: none; }
+  [data-stan="ladowanie"] .stan-ladowanie, [data-stan="blad"] .stan-blad { display: flex; flex-direction: column; gap: 16px; }
+  [data-stan="ok"] .stan-ok { display: flex; flex-direction: column; gap: 56px; }
+  .stan-ladowanie { color: var(--muted); }
+  .stan-blad h1 { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 600; }
+  .stan-blad a { color: var(--accent); text-decoration: underline; }
+
+  .raport :global(.naglowek) { display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: center; }
+  .raport :global(.naglowek h1) { font-family: var(--font-mono); font-weight: 700; font-size: clamp(1.75rem, 4vw, 2.75rem); letter-spacing: -0.02em; word-break: break-all; }
+  .raport :global(.meta) { color: var(--subtle); font-size: 0.875rem; }
+  .raport :global(.gauge) { position: relative; width: 168px; height: 168px; flex: none; }
+  .raport :global(.gauge svg) { width: 100%; height: 100%; }
+  .raport :global(.gauge .num) { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .raport :global(.gauge .num b) { font: 700 3.25rem/1 var(--font-mono); color: var(--text-strong); }
+  .raport :global(.gauge .num small) { color: var(--subtle); font-size: 0.8125rem; }
+  .raport :global(.uwaga-ogolna) { border: 1px solid var(--warn); color: var(--warn); border-radius: 12px; padding: 14px 18px; }
+  .raport :global(.paski) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 12px; }
+  .raport :global(.paski a) { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--text); }
+  .raport :global(.paski a:hover) { border-color: var(--line-strong); }
+  .raport :global(.paski .wart) { font: 700 1.75rem/1 var(--font-mono); color: var(--text-strong); }
+  .raport :global(.track) { height: 6px; border-radius: 3px; background: var(--line); }
+  .raport :global(.fill) { display: block; height: 6px; border-radius: 3px; }
+  .raport :global(section.kat) { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 24px; }
+  .raport :global(section.kat h2) { font-size: 1.5rem; font-weight: 600; display: flex; gap: 12px; align-items: baseline; }
+  .raport :global(section.kat h2 span) { font-family: var(--font-mono); color: var(--subtle); font-size: 1.125rem; }
+  .raport :global(.lista) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .raport :global(.spr) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 16px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+  .raport :global(.znak) { grid-row: span 3; font: 700 0.75rem/1 var(--font-mono); padding: 6px 8px; border-radius: 6px; height: fit-content; text-transform: uppercase; letter-spacing: 0.06em; }
+  .raport :global(.znak.blad) { background: #3A1E12; color: #FFB08A; }
+  .raport :global(.znak.uwaga) { background: #362A12; color: var(--warn); }
+  .raport :global(.znak.ok) { background: #0F2A1F; color: var(--accent); }
+  .raport :global(.znak.nd) { background: var(--line); color: var(--subtle); }
+  .raport :global(.spr h3) { font-size: 1rem; font-weight: 600; color: var(--text-strong); letter-spacing: 0; font-family: var(--font-body); line-height: 1.4; }
+  .raport :global(.spr > :not(.znak)) { grid-column: 2; }
+  .raport :global(.spr .zrodla) { margin: 8px 0 0; padding-left: 1.1em; font-size: 0.875rem; display: grid; gap: 4px; }
+  .raport :global(.spr .zrodla a) { color: var(--muted); overflow-wrap: anywhere; }
+  .raport :global(.dowod) { color: var(--muted); font-size: 0.875rem; word-break: break-word; }
+  .raport :global(.naprawa) { color: #C9D1DB; font-size: 0.9375rem; }
+  .raport :global(.naprawa b) { color: var(--accent); font-weight: 600; }
+  .raport :global(details) { border-radius: 12px; }
+  .raport :global(summary) { cursor: pointer; color: var(--muted); padding: 10px 0; }
+  .raport :global(details .lista) { margin-top: 8px; }
+  .raport :global(.stopka-raportu) { display: flex; flex-wrap: wrap; gap: 16px 28px; color: var(--muted); font-size: 0.9375rem; border-top: 1px solid var(--line); padding-top: 24px; }
+  .raport :global(.stopka-raportu a) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+</style>

@@ -1,0 +1,36 @@
+---
+import StronaNarzedzia from '../components/StronaNarzedzia.astro';
+const faq = [
+  { q: 'Czym są nagłówki bezpieczeństwa HTTP?', a: 'To dodatkowe instrukcje, które serwer wysyła przeglądarce razem ze stroną: np. żeby zawsze używać HTTPS, nie osadzać strony w cudzych ramkach albo ładować skrypty tylko z zaufanych źródeł. Kosztują kilka linijek konfiguracji, a ograniczają całe klasy ataków.' },
+  { q: 'Od którego nagłówka zacząć?', a: 'Od X-Content-Type-Options: nosniff, Referrer-Policy i HSTS: są proste i bezpieczne. CSP daje najwięcej ochrony, ale wymaga przetestowania, bo źle ustawiony potrafi zablokować skrypty strony.' },
+  { q: 'Jak dodać nagłówki bezpieczeństwa w WordPressie?', a: 'Najpewniej w konfiguracji serwera (.htaccess na Apache, konfiguracja Nginx) albo w panelu hostingu. Są też wtyczki dodające nagłówki, ale przy CSP lepiej robić to ręcznie i testować w trybie Report-Only.' },
+  { q: 'Czy ukrywanie wersji serwera coś daje?', a: 'Nie zabezpiecza samo w sobie, ale utrudnia automatyczne dobieranie ataków na znane luki w konkretnych wersjach oprogramowania. To prosta zmiana, więc warto ją zrobić.' },
+];
+---
+<StronaNarzedzia
+  title="Nagłówki bezpieczeństwa HTTP: sprawdź stronę · WebMeter"
+  description="Sprawdź nagłówki bezpieczeństwa HTTP strony: HSTS, Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy i Permissions-Policy."
+  kicker="Darmowe narzędzie" h1="Sprawdź nagłówki bezpieczeństwa HTTP"
+  lead="HSTS, CSP, ochrona przed osadzaniem w ramkach, Referrer-Policy, Permissions-Policy i ujawnione wersje oprogramowania. Z wyjaśnieniem, co dodać."
+  typ="naglowki" przycisk="Sprawdź nagłówki" nazwaNarzedzia="Test nagłówków bezpieczeństwa" faq={faq}>
+  <h2>Co oznaczają poszczególne nagłówki</h2>
+  <ul>
+    <li><strong>Strict-Transport-Security (HSTS)</strong>: przeglądarka zawsze łączy się przez HTTPS. Przykład: <code>max-age=31536000; includeSubDomains</code>.</li>
+    <li><strong>Content-Security-Policy (CSP)</strong>: lista źródeł, z których strona może ładować skrypty, style i obrazy. Najskuteczniejsza ochrona przed wstrzyknięciem obcego kodu (XSS).</li>
+    <li><strong>X-Frame-Options</strong> albo <strong>CSP frame-ancestors</strong>: zakaz osadzania strony w cudzej ramce, co chroni przed clickjackingiem.</li>
+    <li><strong>X-Content-Type-Options: nosniff</strong>: przeglądarka nie zgaduje typu plików, więc np. obraz nie zostanie wykonany jako skrypt.</li>
+    <li><strong>Referrer-Policy</strong>: ile informacji o adresie strony trafia do serwisów, do których prowadzą linki. Rozsądny wybór: <code>strict-origin-when-cross-origin</code>.</li>
+    <li><strong>Permissions-Policy</strong>: wyłącza funkcje, których strona nie używa, np. kamerę, mikrofon czy geolokalizację.</li>
+  </ul>
+  <h2>Gotowy zestaw na start</h2>
+  <p>Dla typowej strony firmowej te ustawienia są bezpieczne i niczego nie psują:</p>
+  <ul>
+    <li><code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code></li>
+    <li><code>X-Content-Type-Options: nosniff</code></li>
+    <li><code>X-Frame-Options: SAMEORIGIN</code></li>
+    <li><code>Referrer-Policy: strict-origin-when-cross-origin</code></li>
+    <li><code>Permissions-Policy: camera=(), microphone=(), geolocation=()</code></li>
+  </ul>
+  <p>CSP dodaj na końcu: najpierw jako <code>Content-Security-Policy-Report-Only</code>, sprawdź w konsoli przeglądarki, co by zostało zablokowane, i dopiero potem włącz na stałe.</p>
+  <p>Nagłówki to jeden z elementów <a href="/">pełnego audytu</a>, który sprawdza też certyfikat, pocztę i trackery przed zgodą na cookies.</p>
+</StronaNarzedzia>

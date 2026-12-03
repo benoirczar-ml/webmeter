@@ -1,0 +1,34 @@
+---
+import StronaNarzedzia from '../components/StronaNarzedzia.astro';
+const faq = [
+  { q: 'Jak sprawdzić, czy strona jest bezpieczna przed zakupem?', a: 'Sprawdź adres literka po literce, poszukaj opinii o sklepie poza samą stroną, upewnij się, że połączenie jest szyfrowane, i wpisz adres w narzędziu powyżej: sprawdzimy listę ostrzeżeń CERT Polska, wiek domeny i certyfikat.' },
+  { q: 'Czy kłódka w przeglądarce oznacza, że strona jest uczciwa?', a: 'Nie. Kłódka oznacza tylko, że połączenie jest szyfrowane. Oszuści też używają certyfikatów SSL, bo są darmowe. Kłódka to warunek konieczny, ale niewystarczający.' },
+  { q: 'Czym jest lista ostrzeżeń CERT Polska?', a: 'To publiczna lista domen wyłudzających dane, prowadzona przez CERT Polska w NASK. Polscy operatorzy blokują do niej dostęp. Sprawdzamy, czy podana domena jest na tej liście.' },
+  { q: 'Co zrobić, gdy trafię na oszukańczą stronę?', a: 'Nie podawaj danych ani haseł i nie płać. Zgłoś stronę do CERT Polska przez incydent.cert.pl albo SMS-em na numer 8080. Jeśli podałeś dane karty, od razu zadzwoń do banku.' },
+];
+---
+<StronaNarzedzia
+  title="Czy strona jest bezpieczna? Sprawdź stronę przed zakupem · WebMeter"
+  description="Sprawdź, czy strona jest bezpieczna: lista ostrzeżeń CERT Polska, wiek domeny, certyfikat SSL i szyfrowane połączenie. Darmowo, w kilka sekund."
+  kicker="Darmowe narzędzie" h1="Czy ta strona jest bezpieczna?"
+  lead="Zanim podasz dane albo zapłacisz: sprawdzimy, czy domena jest na liście ostrzeżeń CERT Polska, ile ma lat i czy połączenie jest szyfrowane."
+  typ="bezpieczna" przycisk="Sprawdź stronę" nazwaNarzedzia="Czy strona jest bezpieczna" faq={faq}>
+  <h2>Co sprawdzamy</h2>
+  <ul>
+    <li><strong>Lista ostrzeżeń CERT Polska</strong>: publiczny rejestr domen wyłudzających dane, prowadzony przez CERT Polska w NASK. Jeśli domena tam jest, to bardzo poważny sygnał.</li>
+    <li><strong>Wiek domeny</strong>: z oficjalnego rejestru domen (RDAP). Oszukańcze sklepy często działają na domenach zarejestrowanych kilka dni lub tygodni wcześniej.</li>
+    <li><strong>Certyfikat SSL i HTTPS</strong>: czy połączenie jest szyfrowane. To konieczne, ale samo nie świadczy o uczciwości.</li>
+  </ul>
+  <h2>Czego narzędzie nie sprawdzi</h2>
+  <p>Żaden automat nie oceni uczciwości sprzedawcy. Brak sygnałów ostrzegawczych nie jest gwarancją. Przed większym zakupem zrób też kilka rzeczy ręcznie:</p>
+  <ol>
+    <li>Przeczytaj adres w pasku przeglądarki litera po literze. Oszuści używają domen łudząco podobnych do znanych marek.</li>
+    <li>Poszukaj opinii o sklepie w innych miejscach niż sama strona: w wyszukiwarce, na forach, w opiniach Google.</li>
+    <li>Sprawdź dane firmy (NIP, adres) w rejestrach CEIDG lub KRS.</li>
+    <li>Uważaj na ceny dużo niższe niż wszędzie indziej i na presję czasu („tylko dziś”).</li>
+    <li>Płać metodami z ochroną kupującego, unikaj przelewów na prywatne konta.</li>
+  </ol>
+  <h2>Prowadzisz stronę?</h2>
+  <p>Klienci oceniają wiarygodność także po szczegółach: ważny certyfikat, poprawny kontakt, polityka prywatności, szybkie działanie. <a href="/">Pełny audyt</a> pokaże, co poprawić.</p>
+  <p>Sprawdzasz sklep przed zakupem? Użyj testu <a href="/czy-sklep-internetowy-jest-wiarygodny">czy sklep internetowy jest wiarygodny</a>: sprawdza też NIP sprzedawcy w rejestrze Ministerstwa Finansów, regulamin i prawo do zwrotu.</p>
+</StronaNarzedzia>

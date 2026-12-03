@@ -1,0 +1,29 @@
+{
+  "name": "webmeter-server",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Skaner WebMeter: rdzeń, moduły audytu, API i worker. TypeScript uruchamiany wprost przez Node 24 (type stripping, bez kroku build).",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "skan": "node src/cli.ts",
+    "test": "node --test test/*.test.ts",
+    "typy": "tsc -p ."
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "cheerio": "^1.1.2",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "pg-boss": "^12.40.1",
+    "playwright-core": "^1.65.2",
+    "undici": "^7.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "typescript": "^5.9.0"
+  }
+}

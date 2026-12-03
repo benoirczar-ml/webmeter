@@ -1,0 +1,34 @@
+---
+import StronaNarzedzia from '../components/StronaNarzedzia.astro';
+const faq = [
+  { q: 'Co to jest rekord SPF?', a: 'SPF to rekord TXT w DNS domeny, który wymienia serwery uprawnione do wysyłania poczty w jej imieniu, np. v=spf1 include:_spf.google.com -all. Serwer odbiorcy sprawdza, czy mail przyszedł z dozwolonego miejsca.' },
+  { q: 'Czym różni się p=none, p=quarantine i p=reject w DMARC?', a: 'p=none tylko obserwuje i wysyła raporty, niczego nie blokuje. p=quarantine każe odkładać podejrzane maile do spamu. p=reject każe je odrzucać. Docelowo warto dojść do quarantine albo reject.' },
+  { q: 'Czy mała firma potrzebuje DMARC?', a: 'Tak. Bez DMARC każdy może wysłać maila, który wygląda, jakby przyszedł z Twojej domeny, np. fałszywą fakturę do klienta. Gmail i Yahoo wymagają też DMARC od nadawców wysyłających dużo poczty.' },
+  { q: 'Dlaczego nie sprawdzacie DKIM?', a: 'Klucz DKIM jest zapisany pod nazwą (selektorem), którą zna tylko dostawca poczty, np. google._domainkey. Bez znajomości selektora nie da się go wiarygodnie sprawdzić z zewnątrz. Zrobisz to, wysyłając do siebie maila i podglądając jego nagłówki.' },
+];
+---
+<StronaNarzedzia
+  title="Sprawdź DMARC i SPF domeny: ochrona poczty · WebMeter"
+  description="Sprawdź rekordy SPF i DMARC dowolnej domeny: czy są, czy są poprawne i czy chronią przed podszywaniem się w mailach. Darmowo, bez rejestracji."
+  kicker="Darmowe narzędzie" h1="Sprawdź DMARC i SPF domeny"
+  lead="Czy ktoś może wysłać maila, który wygląda, jakby przyszedł od Ciebie? Sprawdzamy rekordy SPF i DMARC oraz ich ustawienia."
+  typ="poczta" przycisk="Sprawdź pocztę" nazwaNarzedzia="Test DMARC i SPF" faq={faq}>
+  <h2>Po co SPF i DMARC</h2>
+  <p>Adres nadawcy w mailu da się podrobić równie łatwo jak nadawcę na kopercie. Oszuści wykorzystują to do fałszywych faktur, „pilnych przelewów” i wyłudzania haseł w imieniu prawdziwych firm. SPF i DMARC to dwa rekordy w DNS, które pozwalają serwerom odbiorców odróżnić prawdziwą pocztę od podróbki.</p>
+  <h3>SPF: kto może wysyłać</h3>
+  <p>Lista serwerów uprawnionych do wysyłania poczty z domeny. Najważniejsze zasady:</p>
+  <ul>
+    <li><strong>Tylko jeden rekord SPF</strong> na domenę. Dwa rekordy unieważniają się nawzajem.</li>
+    <li>Kończ na <code>-all</code> (odrzuć resztę) albo <code>~all</code> (oznacz resztę jako podejrzaną). <code>+all</code> pozwala wysyłać każdemu i jest gorsze niż brak rekordu.</li>
+    <li>Limit 10 zapytań DNS: każde <code>include</code> się liczy. Przy wielu dostawcach łatwo go przekroczyć.</li>
+    <li>Domena, która w ogóle nie wysyła poczty, powinna mieć <code>v=spf1 -all</code>.</li>
+  </ul>
+  <h3>DMARC: co robić z podróbkami</h3>
+  <p>Rekord TXT pod nazwą <code>_dmarc</code>. Mówi serwerom odbiorców, co zrobić z mailem, który nie przeszedł SPF ani DKIM, i gdzie wysyłać raporty. Bezpieczna droga wdrożenia:</p>
+  <ol>
+    <li>Zacznij od <code>v=DMARC1; p=none; rua=mailto:raporty@twojadomena.pl</code> i przez 2–4 tygodnie czytaj raporty.</li>
+    <li>Upewnij się, że wszystkie usługi wysyłające Twoją pocztę (skrzynka, sklep, newsletter, faktury) przechodzą SPF lub DKIM.</li>
+    <li>Zmień na <code>p=quarantine</code>, a gdy wszystko działa, na <code>p=reject</code>.</li>
+  </ol>
+  <p>Ochrona poczty to część bezpieczeństwa domeny. <a href="/">Pełny audyt</a> sprawdzi też certyfikat, nagłówki i trackery przed zgodą na cookies.</p>
+</StronaNarzedzia>

@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import { site } from '../lib/site';
+
+type Pozycja = { przepis: string; stan: 'dotyczy' | 'nie dotyczy' | 'częściowo'; tresc: string };
+const pozycje: Pozycja[] = [
+  { przepis: 'RODO: obowiązek informacyjny (art. 13 i 14)', stan: 'dotyczy',
+    tresc: 'Spełniamy w polityce prywatności, także wobec osób, których dane mogą być na badanych stronach (art. 14). Indywidualnych powiadomień właścicieli domen nie wysyłamy na podstawie art. 14 ust. 5 lit. b. Uzasadnienie jest w polityce.' },
+  { przepis: 'RODO: podstawy przetwarzania (art. 6)', stan: 'dotyczy',
+    tresc: 'Każdy cel ma jedną podstawę: umowa (raport), zgoda (wiadomości), prawnie uzasadniony interes (ochrona przed nadużyciami, Turnstile, wyniki badanych domen, korespondencja). Nie zbieramy danych „na zapas”.' },
+  { przepis: 'RODO: zgoda (art. 7)', stan: 'dotyczy',
+    tresc: 'Osobne, domyślnie odznaczone pole. Konkretna treść: kto, jakim kanałem, o czym. Wykonanie usługi od niej nie zależy. Zapisujemy dokładną treść, datę i IP jako dowód zgody. Wycofanie jednym kliknięciem w każdej wiadomości. Regulamin akceptujesz osobno, a polityki prywatności nie „akceptujesz”, bo to informacja, nie umowa.' },
+  { przepis: 'RODO: okresy przechowywania (art. 5 ust. 1 lit. e)', stan: 'dotyczy',
+    tresc: 'Zlecenia z e-mailem: 30 dni. Skrót IP: 2 dni, sól zmienia się codziennie i nie jest zapisywana. Wyniki domen: 12 miesięcy. Zgody: do wycofania. Usuwanie działa automatycznie, codziennie.' },
+  { przepis: 'RODO: prawa osób (art. 15–22)', stan: 'dotyczy',
+    tresc: 'Przez e-mail, z odpowiedzią do miesiąca. Bez pisania: usunięcie wyników domeny (strona „Usuń historię domeny”) i wycofanie zgody (link w wiadomości).' },
+  { przepis: 'RODO: zautomatyzowane decyzje i profilowanie (art. 22)', stan: 'nie dotyczy',
+    tresc: 'Nie profilujemy osób. Wynik audytu ocenia stronę internetową, nie człowieka, i nie wywołuje skutków prawnych.' },
+  { przepis: 'RODO: rejestr czynności przetwarzania (art. 30)', stan: 'dotyczy',
+    tresc: 'Prowadzimy go, choć zatrudniamy mniej niż 250 osób: wyjątek z art. 30 ust. 5 nie obejmuje przetwarzania, które nie ma charakteru sporadycznego, a nasze jest stałe.' },
+  { przepis: 'RODO: inspektor ochrony danych (art. 37)', stan: 'nie dotyczy',
+    tresc: 'Nie jesteśmy organem publicznym, nie monitorujemy osób regularnie i systematycznie na dużą skalę i nie przetwarzamy danych szczególnych kategorii.' },
+  { przepis: 'RODO: ocena skutków dla ochrony danych (art. 35)', stan: 'nie dotyczy',
+    tresc: 'Brak przesłanek wysokiego ryzyka: nie profilujemy, nie monitorujemy osób, nie przetwarzamy danych szczególnych kategorii ani danych dzieci, a zakres danych jest minimalny (e-mail i skrót IP).' },
+  { przepis: 'RODO: powierzenie przetwarzania (art. 28)', stan: 'dotyczy',
+    tresc: 'Umowy powierzenia z OVH (hosting, poczta), Brevo (wysyłka maili) i Cloudflare (Turnstile) są częścią warunków tych usług, zaakceptowanych przy zakładaniu kont.' },
+  { przepis: 'RODO: przekazywanie poza EOG (rozdział V)', stan: 'częściowo',
+    tresc: 'Tylko Cloudflare (USA), na podstawie EU-U.S. Data Privacy Framework i standardowych klauzul umownych. Serwer i baza danych są w Niemczech.' },
+  { przepis: 'RODO: zgłaszanie naruszeń (art. 33–34)', stan: 'dotyczy',
+    tresc: 'Mamy spisaną procedurę: ocena incydentu, zgłoszenie do Prezesa UODO w 72 godziny, gdy jest ryzyko dla osób, i zawiadomienie osób przy wysokim ryzyku.' },
+  { przepis: 'Prawo komunikacji elektronicznej: cookies (art. 399)', stan: 'nie dotyczy',
+    tresc: 'Nasza domena nie zapisuje w przeglądarce niczego: ani ciasteczek, ani localStorage. Turnstile, ładowany dopiero po kliknięciu w formularz, mieści się w wyjątku z art. 399 ust. 3 pkt 2 (konieczny do usługi, o którą prosisz). Anonimowy licznik wejść niczego nie zapisuje w przeglądarce i nie zbiera danych osobowych (tylko zbiorcze liczby: dzień, podstrona, domena źródła). Dlatego nie ma banera zgody.' },
+  { przepis: 'Prawo komunikacji elektronicznej: informacja handlowa e-mailem (art. 398)', stan: 'dotyczy',
+    tresc: 'Wiadomości wysyłamy wyłącznie osobom, które wyraziły uprzednią zgodę osobnym polem. Mail z linkiem do raportu to wykonanie usługi, nie informacja handlowa. Każda wiadomość ma link do wycofania zgody.' },
+  { przepis: 'Ustawa o świadczeniu usług drogą elektroniczną: regulamin (art. 8)', stan: 'dotyczy',
+    tresc: 'Regulamin zawiera wszystkie elementy z art. 8 ust. 3: rodzaje usług, wymagania techniczne, zakaz treści bezprawnych, zasady zawierania i kończenia umów oraz tryb reklamacji. Jest dostępny przed skorzystaniem z usługi.' },
+  { przepis: 'Ustawa o świadczeniu usług drogą elektroniczną: dane usługodawcy z adresem (art. 5)', stan: 'nie dotyczy',
+    tresc: 'Obowiązek dotyczy usługodawcy prowadzącego, choćby ubocznie, działalność zarobkową lub zawodową (art. 2 pkt 6). WebMeter jest bezpłatny i nie przynosi przychodu. Podajemy imię i nazwisko oraz adres e-mail. Adres uzupełnimy przed rozpoczęciem jakiejkolwiek odpłatnej działalności.' },
+  { przepis: 'Ustawa o prawach konsumenta: usługi cyfrowe', stan: 'nie dotyczy',
+    tresc: 'Art. 3 ust. 1 pkt 11: nie płacisz ani pieniędzmi, ani danymi. E-mail służy wyłącznie do wykonania usługi, a zgoda marketingowa nie jest warunkiem.' },
+  { przepis: 'Akt o usługach cyfrowych (DSA)', stan: 'nie dotyczy',
+    tresc: 'Nie świadczymy usług pośrednich: nie przechowujemy i nie przekazujemy treści użytkowników. Jedyne, co od Ciebie dostajemy, to nazwa domeny i e-mail. Raporty tworzymy sami.' },
+  { przepis: 'Polski Akt o Dostępności (EAA)', stan: 'nie dotyczy',
+    tresc: 'Audyt stron nie jest usługą z katalogu ustawy, a ustawa nie obejmuje usług mikroprzedsiębiorców. Mimo to strona jest budowana pod WCAG 2.2 AA i przechodzi nasze własne testy dostępności.' },
+  { przepis: 'Akt w sprawie sztucznej inteligencji (AI Act)', stan: 'nie dotyczy',
+    tresc: 'Serwis nie używa sztucznej inteligencji do oceny stron. Wyniki są liczone według jawnych reguł, a raport pokazuje wersję metodologii (opis: strona „Jak mierzymy”).' },
+  { przepis: 'Kodeks karny: nieuprawniony dostęp (art. 267 i 269b)', stan: 'nie dotyczy',
+    tresc: 'Pobieramy wyłącznie zasoby publicznie dostępne dla każdego odwiedzającego. Nie omijamy zabezpieczeń, nie logujemy się i nie zgadujemy ukrytych adresów. Pełna lista zasobów jest na stronie WebMeterBota.' },
+  { przepis: 'Krajowy system cyberbezpieczeństwa (NIS2)', stan: 'nie dotyczy',
+    tresc: 'Nie jesteśmy podmiotem kluczowym ani ważnym: nie spełniamy progów wielkości ani nie działamy w sektorach objętych ustawą.' },
+  { przepis: 'Ceny, promocje, dyrektywa Omnibus', stan: 'nie dotyczy',
+    tresc: 'Nie sprzedajemy niczego i nie podajemy cen.' },
+  { przepis: 'Licencje danych i oprogramowania', stan: 'dotyczy',
+    tresc: 'Dane o podatnościach: Wordfence Intelligence, z linkiem do rekordu i notą o prawach Defiant przy każdym wyniku, zgodnie z licencją. Czcionki: licencja SIL Open Font License. Pomiar szybkości: Google PageSpeed Insights API, zgodnie z jego warunkami.' },
+];
+const kolor = { 'dotyczy': 'ok', 'nie dotyczy': 'nd', 'częściowo': 'uwaga' } as const;
+---
+<Base title="Zgodność z przepisami · WebMeter" description="Które przepisy dotyczą WebMeter, a które nie, i dlaczego: RODO, cookies, marketing e-mailowy, regulamin, prawa konsumenta, DSA, dostępność.">
+  <Prose kicker="Dokumenty" tytul="Zgodność z przepisami" aktualizacja={site.regulaminWersja}>
+    <p>Sprawdzamy cudze strony, więc nasza musi być w porządku. Poniżej każdy przepis, który mógłby nas dotyczyć: czy dotyczy, a jeśli nie, to dlaczego. Szczegóły o danych są w <a href="/polityka-prywatnosci">polityce prywatności</a>, a zasady usługi w <a href="/regulamin">regulaminie</a>.</p>
+    <p>Widzisz błąd albo coś, czego brakuje? Napisz na <a href={`mailto:${site.email}`}>{site.email}</a>. Poprawimy i dopiszemy tutaj.</p>
+    <ul class="zgodnosc">
+      {pozycje.map((p) => (
+        <li>
+          <span class={`znak ${kolor[p.stan]}`}>{p.stan}</span>
+          <div><h2>{p.przepis}</h2><p>{p.tresc}</p></div>
+        </li>
+      ))}
+    </ul>
+    <p class="drobne">To zestawienie opisuje nasze stanowisko i to, jak działa serwis. Nie jest poradą prawną.</p>
+  </Prose>
+</Base>
+<style>
+  .zgodnosc { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 12px; }
+  .zgodnosc li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 4px 16px; padding: 16px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); margin: 0; }
+  .zgodnosc h2 { font: 600 1rem/1.4 var(--font-body); color: var(--text-strong); letter-spacing: 0; margin: 0 0 4px; }
+  .zgodnosc p { margin: 0; font-size: 0.9375rem; }
+  .znak { font: 700 0.6875rem/1 var(--font-mono); padding: 6px 8px; border-radius: 6px; height: fit-content; text-transform: uppercase; letter-spacing: 0.06em; text-align: center; }
+  .znak.ok { background: #0F2A1F; color: var(--accent); }
+  .znak.nd { background: var(--line); color: var(--muted); }
+  .znak.uwaga { background: #362A12; color: var(--warn); }
+  .drobne { font-size: 0.8125rem; color: var(--muted); }
+  @media (max-width: 560px) { .zgodnosc li { grid-template-columns: 1fr; } .znak { justify-self: start; } }
+</style>

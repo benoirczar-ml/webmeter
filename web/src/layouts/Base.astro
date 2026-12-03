@@ -1,0 +1,59 @@
+---
+import { existsSync } from 'node:fs';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+import { site } from '../lib/site';
+// Fonty z pierwszego ekranu ładujemy z wyprzedzeniem (mniej przesunięć układu przy podmianie fontu).
+import sgLatin from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import sgExt from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-ext-wght-normal.woff2?url';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import interExt from '@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2?url';
+const fonty = [sgLatin, sgExt, interLatin, interExt];
+
+interface Props { title: string; description: string; noindex?: boolean }
+// Do startu cała strona ma noindex (lib/site.ts). Strona raportu ma noindex zawsze.
+const { title, description, noindex = site.noindex } = Astro.props;
+// build.format 'file' daje /index.html i /strona.html; kanoniczny adres jest bez tego.
+const sciezka = Astro.url.pathname.replace(/index\.html$/, '').replace(/\.html$/, '');
+const canonical = new URL(sciezka, Astro.site);
+// Obrazek do udostępnień: public/og/<slug>.png (scripts/og.mjs), inaczej obrazek strony głównej.
+const slug = sciezka.replace(/^\/|\/$/g, '') || 'strona-glowna';
+const obraz = new URL(existsSync(`${process.cwd()}/public/og/${slug}.png`) ? `/og/${slug}.png` : '/og/strona-glowna.png', Astro.site);
+---
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  {noindex ? <meta name="robots" content="noindex, nofollow"> : <meta name="robots" content="max-image-preview:large, max-snippet:-1">}
+  <meta name="theme-color" content="#0B0F14">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  {fonty.map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:site_name" content="WebMeter">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={obraz}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content={title}>
+  <meta name="twitter:card" content="summary_large_image">
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#tresc">Przejdź do treści</a>
+  <Header />
+  <main id="tresc"><slot /></main>
+  <Footer />
+  <script>import '../scripts/licznik.ts';</script>
+</body>
+</html>

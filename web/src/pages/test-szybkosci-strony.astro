@@ -1,0 +1,41 @@
+---
+import StronaNarzedzia from '../components/StronaNarzedzia.astro';
+const faq = [
+  { q: 'Czym różni się test szybkości strony od speedtestu internetu?', a: 'Speedtest mierzy Twoje łącze. Test szybkości strony mierzy, jak szybko konkretna strona internetowa wczytuje się u odwiedzających: odpowiedź serwera, wagę plików i to, kiedy pojawia się główna treść.' },
+  { q: 'Jaki wynik szybkości strony jest dobry?', a: 'W teście Lighthouse 90–100 to wynik dobry, 50–89 wymaga poprawy, poniżej 50 jest słaby. Ważniejsze są jednak dane od prawdziwych użytkowników: LCP do 2,5 s, INP do 200 ms i CLS do 0,1.' },
+  { q: 'Dlaczego wynik różni się przy każdym pomiarze?', a: 'Pomiar laboratoryjny zależy od chwilowego obciążenia serwera, sieci i skryptów firm trzecich. Różnice o kilka punktów są normalne. Dane od użytkowników z 28 dni są stabilniejsze.' },
+  { q: 'Czy szybkość strony wpływa na pozycję w Google?', a: 'Tak, Core Web Vitals są jednym z sygnałów rankingowych Google, choć ważniejsza jest treść. Szybkość ma też duży wpływ na to, czy odwiedzający w ogóle zostanie na stronie.' },
+];
+---
+<StronaNarzedzia
+  title="Test szybkości strony internetowej: sprawdź za darmo · WebMeter"
+  description="Darmowy test szybkości strony: wynik Lighthouse na telefonie, Core Web Vitals od prawdziwych użytkowników i czas odpowiedzi serwera. Bez rejestracji."
+  kicker="Darmowe narzędzie" h1="Test szybkości strony internetowej"
+  lead="Sprawdź, jak szybko Twoja strona wczytuje się na telefonie, ile czeka się na odpowiedź serwera i co mówią dane od prawdziwych użytkowników Google."
+  typ="szybkosc" przycisk="Zmierz szybkość" czas="Pomiar trwa zwykle 15–30 sekund." nazwaNarzedzia="Test szybkości strony" faq={faq}>
+  <h2>Co mierzy ten test</h2>
+  <ul>
+    <li><strong>Wynik Lighthouse na telefonie</strong>: pomiar laboratoryjny Google na symulowanym, przeciętnym smartfonie i wolniejszym łączu. To surowsze warunki niż na komputerze, i tak ma być: większość ruchu to telefony.</li>
+    <li><strong>Core Web Vitals od prawdziwych użytkowników</strong>: dane Chrome z ostatnich 28 dni. Pokazujemy je, jeśli strona ma wystarczający ruch.</li>
+    <li><strong>Czas odpowiedzi serwera (TTFB)</strong>: ile mija od zapytania do pierwszych bajtów odpowiedzi. Mierzymy z serwera w Niemczech, czyli blisko polskich użytkowników.</li>
+    <li><strong>Waga dokumentu HTML i formaty obrazów</strong>: dwa najczęstsze, łatwe do naprawienia powody wolnych stron.</li>
+  </ul>
+
+  <h2>Trzy wskaźniki, które liczą się najbardziej</h2>
+  <h3>LCP: kiedy widać główną treść</h3>
+  <p>Largest Contentful Paint to moment, w którym pojawia się największy element na ekranie, zwykle zdjęcie albo nagłówek. Dobrze: do 2,5 sekundy. Najczęstsze przyczyny złego wyniku to ogromne zdjęcie na górze strony, wolny serwer i fonty blokujące wyświetlanie.</p>
+  <h3>INP: jak szybko strona reaguje</h3>
+  <p>Interaction to Next Paint mierzy opóźnienie po kliknięciu czy dotknięciu. Dobrze: do 200 ms. Psują go ciężkie skrypty, zwłaszcza czaty, piksele reklamowe i rozbudowane wtyczki.</p>
+  <h3>CLS: czy układ przeskakuje</h3>
+  <p>Cumulative Layout Shift mierzy, jak bardzo elementy przesuwają się podczas ładowania. Dobrze: do 0,1. Typowe przyczyny to obrazy bez wymiarów, banery doklejane na górze i późno wczytane fonty.</p>
+
+  <h2>Jak przyspieszyć stronę: od najprostszych kroków</h2>
+  <ol>
+    <li>Zmniejsz zdjęcia i zapisz je w WebP lub AVIF. To zwykle największy zysk przy najmniejszym wysiłku.</li>
+    <li>Włącz cache strony i kompresję po stronie serwera (w WordPressie zrobi to dobra wtyczka cache).</li>
+    <li>Usuń nieużywane wtyczki i skrypty firm trzecich, a pozostałe ładuj z opóźnieniem.</li>
+    <li>Ładuj obrazy poniżej pierwszego ekranu dopiero przy przewijaniu (lazy loading).</li>
+    <li>Jeśli serwer odpowiada wolniej niż 0,6 s, rozważ lepszy hosting albo serwer bliżej użytkowników.</li>
+  </ol>
+  <p>Szybkość to tylko część obrazu. <a href="/">Pełny audyt</a> sprawdza też SEO, widoczność w AI, bezpieczeństwo i dostępność.</p>
+</StronaNarzedzia>

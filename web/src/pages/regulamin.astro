@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import { site } from '../lib/site';
+---
+<Base title="Regulamin · WebMeter" description="Zasady korzystania z bezpłatnego audytu stron i szybkich narzędzi WebMeter.">
+  <Prose kicker="Dokumenty" tytul="Regulamin serwisu WebMeter" aktualizacja={site.regulaminWersja}>
+    <p>Regulamin określa zasady świadczenia usług drogą elektroniczną w serwisie webmeter.pl (art. 8 ustawy o świadczeniu usług drogą elektroniczną). Jest dostępny bezpłatnie przed skorzystaniem z usługi. Możesz go zapisać lub wydrukować z przeglądarki.</p>
+
+    <h2>1. Kto prowadzi serwis</h2>
+    <p>Serwis prowadzi {site.administrator} (dalej: „usługodawca”), osoba fizyczna. Kontakt: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    <p>Serwis jest bezpłatny i obecnie nie jest prowadzony w ramach działalności gospodarczej. Jeśli to się zmieni, przed rozpoczęciem odpłatnej działalności uzupełnimy regulamin o dane, które przepisy będą wtedy wymagać.</p>
+
+    <h2>2. Usługi</h2>
+    <ul>
+      <li><strong>Audyt strony</strong>: automatyczna ocena strony internetowej wskazanej przez użytkownika (szybkość, SEO, widoczność w narzędziach AI, bezpieczeństwo, widoczność lokalna, dostępność), wyświetlana zaraz po pomiarze i wysyłana jako link na podany adres e-mail.</li>
+      <li><strong>Szybkie narzędzia</strong>: pojedyncze sprawdzenia (np. certyfikat SSL, szybkość, poczta, WordPress) z wynikiem od razu, bez podawania adresu e-mail i bez zapisywania wyniku.</li>
+      <li>Sprawdzamy wyłącznie to, co jest publicznie dostępne dla każdego odwiedzającego: kod strony, nagłówki serwera, publiczne pliki, rekordy DNS, certyfikat oraz zachowanie strony w przeglądarce bez wyrażania zgód. Pełna lista pobieranych zasobów jest na stronie <a href="/bot">WebMeterBot</a>.</li>
+      <li>Nie testujemy zabezpieczeń, nie próbujemy uzyskać dostępu do zasobów chronionych i niczego nie zapisujemy na badanej stronie.</li>
+      <li>Część pomiaru szybkości wykonuje Google PageSpeed Insights, do którego przekazujemy adres badanej strony. Dane o podatnościach WordPressa pochodzą z bazy Wordfence Intelligence (licencja i link do źródła przy każdym wyniku).</li>
+    </ul>
+
+    <h2>3. Wymagania techniczne</h2>
+    <ul>
+      <li>Przeglądarka internetowa z włączoną obsługą JavaScriptu (formularze i raport) i dostęp do internetu. Do audytu potrzebny jest też adres e-mail.</li>
+      <li>Korzystanie nie wymaga zakładania konta ani instalowania oprogramowania.</li>
+    </ul>
+
+    <h2>4. Zawarcie i zakończenie umowy</h2>
+    <ul>
+      <li>Umowa o wykonanie audytu zostaje zawarta, gdy wyślesz formularz z zaakceptowanym regulaminem. Jest wykonana, gdy udostępnimy raport. Link do raportu działa 30 dni.</li>
+      <li>Umowa o skorzystanie z szybkiego narzędzia jest zawierana i wykonywana w chwili uruchomienia sprawdzenia.</li>
+      <li>Nie ma kont, abonamentów ani umów zawieranych na czas nieokreślony. Z usługi możesz zrezygnować w każdej chwili, po prostu z niej nie korzystając. Swoje dane możesz usunąć zgodnie z <a href="/polityka-prywatnosci">polityką prywatności</a>.</li>
+      <li>Zgoda na wiadomości e-mail jest osobną, dobrowolną zgodą. Wykonanie audytu od niej nie zależy, a wycofać ją można w każdej chwili.</li>
+    </ul>
+
+    <h2>5. Zasady korzystania</h2>
+    <ul>
+      <li>Obowiązują limity: kilka audytów na dobę na jeden adres e-mail i na jedno połączenie oraz do 30 szybkich sprawdzeń na godzinę. Ponowny audyt tej samej domeny w ciągu 24 godzin zwraca zapisany raport.</li>
+      <li>Zabronione jest dostarczanie treści o charakterze bezprawnym, masowe lub zautomatyzowane zlecanie sprawdzeń, obchodzenie limitów i zabezpieczeń, podawanie cudzego adresu e-mail bez zgody jego właściciela oraz wykorzystywanie wyników do działań niezgodnych z prawem.</li>
+      <li>Usługodawca może zablokować zlecenia z połączenia, które narusza te zasady.</li>
+    </ul>
+
+    <h2>6. Właściciele badanych stron</h2>
+    <p>Właściciel strony może w każdej chwili usunąć zapisane wyniki swojej domeny na stronie <a href="/usun">Usuń historię domeny</a> i poprosić o wyłączenie domeny z badań (opis na stronie <a href="/bot">WebMeterBot</a>). Domen wyłączonych nie da się sprawdzić ani audytem, ani szybkimi narzędziami.</p>
+
+    <h2>7. Charakter wyników</h2>
+    <ul>
+      <li>Wyniki są automatyczne i orientacyjne. Mogą zawierać błędy, na przykład gdy strona blokuje roboty albo działa inaczej dla różnych odwiedzających.</li>
+      <li>Raport nie jest poradą prawną ani gwarancją pozycji w wyszukiwarkach czy w odpowiedziach narzędzi AI. Brak znanych podatności w raporcie nie jest gwarancją bezpieczeństwa strony.</li>
+      <li>Przy każdym wyniku podajemy, co zmierzyliśmy i na jakiej podstawie. Raport zawiera wersję metodologii, według której go policzono. Opis metodologii: <a href="/jak-mierzymy">Jak mierzymy</a>.</li>
+    </ul>
+
+    <h2>8. Raporty i historia wyników</h2>
+    <ul>
+      <li>Raporty nie są indeksowane przez wyszukiwarki. Dostęp ma każdy, kto zna link, więc udostępniaj go tylko tym, którym chcesz.</li>
+      <li>Wyniki zapisujemy przy nazwie domeny przez 12 miesięcy, żeby można było porównać kolejne pomiary.</li>
+    </ul>
+
+    <h2>9. Odpowiedzialność</h2>
+    <p>Usługa jest bezpłatna i udostępniana w obecnej postaci. Usługodawca dokłada starań, aby działała poprawnie, ale nie gwarantuje ciągłości działania ani bezbłędności wyników. Nie wyłącza to odpowiedzialności, której zgodnie z prawem nie można wyłączyć.</p>
+
+    <h2>10. Reklamacje</h2>
+    <p>Reklamacje i uwagi zgłaszaj na <a href={`mailto:${site.email}`}>{site.email}</a>. Opisz problem i podaj domenę oraz przybliżony czas zlecenia, jeśli dotyczy audytu. Odpowiadamy w ciągu 14 dni na adres, z którego przyszła reklamacja.</p>
+
+    <h2>11. Prawa konsumenta</h2>
+    <p>Za usługę nie płacisz ani pieniędzmi, ani danymi: adres e-mail wykorzystujemy wyłącznie do wykonania usługi, czyli wysłania linku do raportu, a zgoda na wiadomości jest dobrowolna i usługa od niej nie zależy. Przepisy ustawy o prawach konsumenta o umowach o dostarczanie usług cyfrowych nie mają więc zastosowania (art. 3 ust. 1 pkt 11 tej ustawy). Nie ogranicza to żadnych praw, których nie można wyłączyć umową.</p>
+
+    <h2>12. Postanowienia końcowe</h2>
+    <ul>
+      <li>Zastosowanie ma prawo polskie. Nie pozbawia to konsumenta ochrony, jaką dają mu przepisy kraju jego zwykłego pobytu, których nie można wyłączyć umową.</li>
+      <li>O zmianach regulaminu informujemy na tej stronie, podając datę obowiązywania. Do audytów zleconych wcześniej stosuje się wersję z dnia zlecenia: zapisujemy, którą wersję zaakceptowałeś.</li>
+    </ul>
+  </Prose>
+</Base>

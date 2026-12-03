@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import { site } from '../lib/site';
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'AboutPage', '@id': `${site.url}/o-webmeter`, url: `${site.url}/o-webmeter`, name: 'O WebMeter: kto za tym stoi', inLanguage: 'pl',
+      about: { '@id': `${site.url}/#organizacja` }, mainEntity: { '@id': `${site.url}/o-webmeter#autor` } },
+    { '@type': 'Person', '@id': `${site.url}/o-webmeter#autor`, name: site.administrator, url: `${site.url}/o-webmeter`, email: site.email,
+      hasCredential: { '@type': 'EducationalOccupationalCredential', name: 'Technik informatyk', credentialCategory: 'kwalifikacja zawodowa' },
+      knowsAbout: ['bezpieczeństwo stron internetowych', 'SEO techniczne', 'wydajność stron', 'administracja serwerami', 'WordPress', 'dostępność cyfrowa'] },
+    { '@type': 'Organization', '@id': `${site.url}/#organizacja`, name: site.nazwa, url: site.url, founder: { '@id': `${site.url}/o-webmeter#autor` } },
+  ],
+};
+---
+<Base title="Kto za tym stoi · WebMeter" description="Kto tworzy WebMeter, dlaczego serwis jest bezpłatny, jak jest zbudowany i z czego nie korzysta: bez reklam, bez śledzenia, z jawną metodologią.">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <Prose kicker="O serwisie" tytul="Kto za tym stoi">
+    <p>WebMeter tworzy i prowadzi <strong>{site.administrator}</strong>, technik informatyk z egzaminem zawodowym z obsługi sieciowych systemów operacyjnych. Sam napisał skaner i wszystkie narzędzia, sam postawił i zabezpieczył serwer i sam odpowiada za to, co serwis mierzy i jak to opisuje. Kontakt bez pośredników: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+
+    <h2>Po co jest WebMeter</h2>
+    <p>Żeby w kilka sekund sprawdzić to, co decyduje, czy strona jest szybka, widoczna w Google i w odpowiedziach AI, bezpieczna i zgodna z przepisami, a sklep uczciwy wobec kupujących. Po polsku, z polskimi realiami (zgody na cookies, obowiązki sklepów, Omnibus, lista ostrzeżeń CERT Polska, wykaz podatników VAT) i zrozumiale dla kogoś, kto nie jest programistą. Przy każdym problemie mówimy, co dokładnie zobaczyliśmy i jak to naprawić.</p>
+
+    <h2>Jak jest zbudowany</h2>
+    <ul>
+      <li>Własny serwer w Niemczech (OVHcloud). Dane nie opuszczają Unii Europejskiej, poza ochroną formularzy Cloudflare Turnstile.</li>
+      <li>Własny skaner, napisany od zera. Wyniki są liczone według jawnych reguł opisanych na stronie <a href="/jak-mierzymy">Jak mierzymy</a>, bez sztucznej inteligencji i bez ręcznych poprawek.</li>
+      <li>Strona sama przechodzi swój audyt: bez ciasteczek, bez zewnętrznych skryptów (poza ochroną formularzy), z nagłówkami bezpieczeństwa i z myślą o dostępności.</li>
+    </ul>
+
+    <h2>Czego WebMeter nie robi</h2>
+    <ul>
+      <li>Nie wyświetla reklam, nie ma linków afiliacyjnych i nie sprzedaje danych.</li>
+      <li>Nie śledzi odwiedzających: nie ma ciasteczek, narzędzi analitycznych firm trzecich ani pikseli, więc nie ma też banera cookies. Liczymy tylko zbiorcze, anonimowe wejścia na podstrony (szczegóły w polityce prywatności).</li>
+      <li>Nie publikuje wyników cudzych stron, nie tworzy rankingów ani list „podejrzanych” firm. Wynik widzi tylko ten, kto sprawdzał.</li>
+      <li>Nie testuje zabezpieczeń i nie włamuje się: korzysta tylko z tego, co strona pokazuje każdemu (<a href="/bot">pełna lista</a>).</li>
+    </ul>
+
+    <h2>Dlaczego za darmo</h2>
+    <p>Audyt i szybkie narzędzia są bezpłatne. Jeśli kiedyś pojawią się płatne usługi, na przykład pomoc we wdrożeniu poprawek, będą osobne i jasno oznaczone, a bezpłatny audyt nie będzie od nich zależał. Zasady przetwarzania danych i to, które przepisy nas dotyczą, opisujemy jawnie: <a href="/polityka-prywatnosci">polityka prywatności</a>, <a href="/zgodnosc-z-przepisami">zgodność z przepisami</a>.</p>
+
+    <h2>Błąd w wyniku?</h2>
+    <p>Automat może się pomylić, zwłaszcza na nietypowo zbudowanych stronach. Jeśli wynik Twojej strony jest błędny, napisz na <a href={`mailto:${site.email}`}>{site.email}</a>. Sprawdzimy i poprawimy regułę dla wszystkich.</p>
+  </Prose>
+</Base>

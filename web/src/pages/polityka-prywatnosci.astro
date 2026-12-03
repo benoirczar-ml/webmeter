@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import { site } from '../lib/site';
+---
+<Base title="Polityka prywatności · WebMeter" description="Jakie dane przetwarza WebMeter, na jakiej podstawie, komu je powierza i jak długo przechowuje. Bez ciasteczek i bez analityki.">
+  <Prose kicker="Dokumenty" tytul="Polityka prywatności" aktualizacja={site.regulaminWersja}>
+    <p>Ta strona realizuje obowiązki informacyjne z art. 13 i 14 RODO. Piszemy wprost również o tym, czego nie robimy. Pełne zestawienie przepisów, które nas dotyczą albo nie, jest na stronie <a href="/zgodnosc-z-przepisami">Zgodność z przepisami</a>.</p>
+
+    <h2>1. Administrator danych</h2>
+    <p>Administratorem danych osobowych jest {site.administrator}, który prowadzi serwis webmeter.pl jako osoba fizyczna. Kontakt we wszystkich sprawach dotyczących danych: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    <p><strong>Inspektor ochrony danych:</strong> nie został wyznaczony, bo nie wymaga tego art. 37 RODO. Nie jesteśmy organem publicznym, nie monitorujemy osób regularnie i systematycznie na dużą skalę i nie przetwarzamy danych szczególnych kategorii.</p>
+
+    <h2>2. Dane osób korzystających z serwisu</h2>
+    <ul>
+      <li><strong>Zlecenie audytu</strong>: adres e-mail, link do raportu, wersja zaakceptowanego regulaminu, czas zlecenia, wysyłki i pierwszego otwarcia raportu. <em>Cel:</em> wykonanie audytu i wysłanie linku do raportu. <em>Podstawa:</em> wykonanie umowy, o którą prosisz (art. 6 ust. 1 lit. b RODO). <em>Okres:</em> 30 dni, potem usuwamy zlecenie, a link przestaje działać.</li>
+      <li><strong>Zgoda na wiadomości</strong> (tylko jeśli zaznaczysz osobne, dobrowolne pole): adres e-mail, dokładna treść zgody, data i adres IP z chwili jej wyrażenia. <em>Cel:</em> wysyłanie przypomnień o ponownym pomiarze oraz informacji o nowych funkcjach i usługach WebMeter. <em>Podstawa:</em> Twoja zgoda (art. 6 ust. 1 lit. a RODO oraz art. 398 Prawa komunikacji elektronicznej). <em>Okres:</em> do wycofania zgody. Wycofasz ją jednym kliknięciem w linku z każdej wiadomości albo pisząc na {site.email}. Po wycofaniu usuwamy te dane.</li>
+      <li><strong>Ochrona przed nadużyciami</strong>: skrót adresu IP do limitu zleceń na dobę. Sól skrótu losujemy codziennie i trzymamy tylko w pamięci serwera, nigdzie jej nie zapisujemy, więc po zmianie doby skrótu nie da się już powiązać z adresem IP. <em>Podstawa:</em> prawnie uzasadniony interes, czyli ochrona usługi przed nadużyciami (art. 6 ust. 1 lit. f RODO). <em>Okres:</em> skrót w zleceniu usuwamy po 2 dniach.</li>
+      <li><strong>Szybkie narzędzia</strong> (np. test SSL, sprawdzenie WordPressa): nie zapisujemy ani adresu badanej strony, ani wyniku. Do limitu użyć trzymamy przez godzinę, tylko w pamięci serwera, skrót adresu IP liczony tak samo jak wyżej.</li>
+      <li><strong>Sprawdzenie sklepu</strong>: jeśli sklep podaje NIP, pobieramy z publicznego wykazu podatników VAT Ministerstwa Finansów nazwę i status firmy i pokazujemy je w wyniku. U przedsiębiorców będących osobami fizycznymi nazwa firmy zawiera imię i nazwisko. Nie zapisujemy tego w bazie: odpowiedź rejestru trzymamy do 24 godzin w pamięci serwera, żeby nie pytać go wielokrotnie o ten sam numer. Podstawa: prawnie uzasadniony interes, czyli informacja dla kupujących (art. 6 ust. 1 lit. f RODO); źródło: wykaz prowadzony na podstawie ustawy o VAT.</li>
+      <li><strong>Ochrona formularzy (Cloudflare Turnstile)</strong>: gdy korzystasz z formularza, Cloudflare sprawdza, czy nie jesteś botem, i przetwarza w tym celu adres IP oraz dane techniczne przeglądarki. <em>Podstawa:</em> prawnie uzasadniony interes, czyli ochrona usługi przed automatycznymi nadużyciami (art. 6 ust. 1 lit. f RODO).</li>
+      <li><strong>Korespondencja</strong>: gdy do nas piszesz, przetwarzamy Twój adres i treść wiadomości, żeby odpowiedzieć i obsłużyć sprawę (art. 6 ust. 1 lit. f RODO). <em>Okres:</em> do 12 miesięcy od zakończenia sprawy.</li>
+    </ul>
+
+    <h2>3. Dane, które mogą być na badanych stronach (art. 14 RODO)</h2>
+    <p>Audyt dotyczy strony internetowej, nie osoby. Jeśli jednak strona należy do osoby fizycznej, jej dane mogą znaleźć się w wyniku.</p>
+    <ul>
+      <li><strong>Co zapisujemy:</strong> nazwę domeny i techniczne wyniki pomiarów, w tym fragmenty publicznej treści strony, które oceniamy: tytuł, opis, nagłówek H1, nagłówki serwera, wykryte oprogramowanie i jego wersje. Takie fragmenty mogą zawierać nazwę firmy albo imię i nazwisko, jeśli strona je podaje.</li>
+      <li><strong>Czego nie zapisujemy:</strong> adresów e-mail, numerów telefonów, adresów pocztowych ani numerów NIP znalezionych na stronie. Odnotowujemy tylko, że dany element jest albo go brakuje. Loginy kont WordPressa, jeśli strona je publicznie pokazuje, zapisujemy wyłącznie zamaskowane (pierwsza litera i kropki).</li>
+      <li><strong>Źródło:</strong> publicznie dostępna strona, jej certyfikat i publiczne rekordy DNS, pobrane przez <a href="/bot">WebMeterBota</a> na zlecenie użytkownika.</li>
+      <li><strong>Cel i podstawa:</strong> wykonanie audytu zleconego przez użytkownika i porównywanie kolejnych pomiarów tej samej domeny. Podstawą jest prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO), przy czym korzystamy wyłącznie z informacji, które właściciel strony sam opublikował.</li>
+      <li><strong>Okres:</strong> 12 miesięcy od pomiaru.</li>
+      <li><strong>Sprzeciw i usunięcie:</strong> wyniki domeny usuniesz od razu na stronie <a href="/usun">Usuń historię domeny</a>. Możesz też poprosić o wyłączenie domeny z dalszych badań (opis na stronie <a href="/bot">WebMeterBot</a>).</li>
+      <li><strong>Dlaczego nie powiadamiamy każdego właściciela osobno:</strong> nie znamy danych kontaktowych właścicieli badanych domen, a ich ustalanie wymagałoby niewspółmiernego wysiłku i zbierania jeszcze większej ilości danych. Dlatego, zgodnie z art. 14 ust. 5 lit. b RODO, publikujemy te informacje tutaj i na stronie WebMeterBota.</li>
+    </ul>
+
+    <h2>4. Komu powierzamy dane</h2>
+    <ul>
+      <li><strong>OVH SAS</strong> (Francja): serwer w Niemczech i skrzynka pocztowa. Dostawca hostingu przetwarza dane na nasze zlecenie.</li>
+      <li><strong>Brevo</strong> (Francja): wysyłka maili z linkiem do raportu i ewentualnych wiadomości, na które wyrażono zgodę.</li>
+      <li><strong>Cloudflare, Inc.</strong> (USA): ochrona formularzy Turnstile. Przy tej usłudze Cloudflare działa jako podmiot przetwarzający, na nasze zlecenie.</li>
+    </ul>
+    <p><strong>Nie przekazujemy Twoich danych:</strong> do Google PageSpeed Insights (wysyłamy tam tylko adres badanej strony), do Wordfence (stamtąd tylko pobieramy publiczną bazę podatności) ani do GitHub (tam jest wyłącznie kod serwisu). Nie sprzedajemy danych, nie udostępniamy ich reklamodawcom i nie korzystamy z sieci reklamowych.</p>
+
+    <h2>5. Przekazywanie danych poza EOG</h2>
+    <p>Cloudflare jest firmą z USA. Przekazanie odbywa się na podstawie decyzji Komisji Europejskiej o odpowiednim stopniu ochrony (EU-U.S. Data Privacy Framework, do którego Cloudflare przystąpił) oraz standardowych klauzul umownych w umowie powierzenia. OVH i Brevo to firmy z Unii Europejskiej, które według swojej dokumentacji przechowują dane w UE. Jeśli korzystają z podwykonawców spoza EOG, robią to na podstawie standardowych klauzul umownych.</p>
+
+    <h2>6. Ciasteczka, analityka i śledzenie</h2>
+    <ul>
+      <li>Serwis webmeter.pl <strong>nie zapisuje w przeglądarce żadnych ciasteczek</strong> ani innych danych (localStorage, sessionStorage). Dlatego nie wyświetlamy banera zgody na cookies: nie ma na co się zgadzać.</li>
+      <li><strong>Własny, anonimowy licznik wejść.</strong> Żeby wiedzieć, które strony są czytane i skąd przychodzą odwiedzający (np. z Google albo z ChatGPT), przeglądarka wysyła nam adres oglądanej podstrony i adres strony, z której przyszedłeś. Zapisujemy z tego wyłącznie zbiorcze liczby: dzień, podstrona, domena źródła i liczba wejść. Nie zapisujemy adresu IP, typu przeglądarki ani żadnego identyfikatora i nie da się z tego odtworzyć wizyty konkretnej osoby, więc to nie są dane osobowe. Jeśli Twoja przeglądarka wysyła sygnał „nie śledź” (Global Privacy Control albo Do Not Track), licznik nic nie wysyła. Zbiorcze liczby trzymamy 25 miesięcy.</li>
+      <li><strong>Nie używamy</strong> narzędzi analitycznych firm trzecich, pikseli reklamowych, przycisków portali społecznościowych, zewnętrznych czcionek ani zewnętrznych bibliotek. Czcionki i wszystkie pliki strony wysyłamy z własnego serwera.</li>
+      <li>Jedyny zewnętrzny element to Cloudflare Turnstile, ładowany dopiero wtedy, gdy klikniesz w formularz. Turnstile może przechowywać w swojej ramce informacje techniczne potrzebne do weryfikacji. To przechowywanie jest konieczne do świadczenia usługi, o którą prosisz, więc nie wymaga zgody (art. 399 ust. 3 pkt 2 Prawa komunikacji elektronicznej).</li>
+    </ul>
+
+    <h2>7. Dzienniki serwera i kopie zapasowe</h2>
+    <p><strong>Nie prowadzimy dziennika odwiedzin</strong>: serwer nie zapisuje, kto i kiedy oglądał strony. Aplikacja zapisuje tylko dziennik błędów bez adresów IP odwiedzających, z limitem rozmiaru, a starsze wpisy usuwa automatycznie. System serwera zapisuje próby logowania do panelu administracyjnego serwera (SSH), nie dotyczy to odwiedzających stronę. Te wpisy usuwamy po 4 tygodniach.</p>
+
+    <p><strong>Kopie zapasowe:</strong> bazę danych kopiujemy codziennie. Kopie przechowujemy 7 dni na serwerze i na komputerze administratora (przesyłane szyfrowanym połączeniem). Dane usunięte z bazy znikają więc także z kopii najpóźniej po 7 dniach.</p>
+
+    <h2>8. Profilowanie i zautomatyzowane decyzje</h2>
+    <p><strong>Nie profilujemy</strong> użytkowników i nie podejmujemy wobec nich decyzji w sposób zautomatyzowany (art. 22 RODO). Wynik audytu jest automatyczną oceną strony internetowej, nie osoby, i nie wywołuje wobec nikogo skutków prawnych.</p>
+
+    <h2>9. Twoje prawa</h2>
+    <ul>
+      <li>Dostęp do danych i kopia danych, sprostowanie, usunięcie, ograniczenie przetwarzania.</li>
+      <li>Przeniesienie danych przetwarzanych na podstawie umowy lub zgody.</li>
+      <li>Sprzeciw wobec przetwarzania opartego na prawnie uzasadnionym interesie, także wobec wyników badania Twojej domeny.</li>
+      <li>Wycofanie zgody w dowolnym momencie, bez wpływu na zgodność z prawem wcześniejszego przetwarzania.</li>
+      <li>Skarga do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl).</li>
+    </ul>
+    <p>Napisz na <a href={`mailto:${site.email}`}>{site.email}</a>. Odpowiadamy bez zbędnej zwłoki, najpóźniej w ciągu miesiąca.</p>
+
+    <h2>10. Czy musisz podać dane</h2>
+    <p>Podanie adresu e-mail jest dobrowolne, ale bez niego nie wyślemy linku do raportu i nie przyjmiemy zlecenia. Zgoda na wiadomości jest całkowicie dobrowolna i nie wpływa na otrzymanie raportu. Szybkie narzędzia działają bez podawania jakichkolwiek danych.</p>
+
+    <h2>11. Dzieci</h2>
+    <p>Serwis nie jest skierowany do osób poniżej 16 lat. Jeśli dziecko podało nam swój adres e-mail, napisz do nas, a usuniemy go.</p>
+
+    <h2>12. Bezpieczeństwo</h2>
+    <p>Połączenia są szyfrowane (HTTPS z HSTS), strona ma restrykcyjną politykę bezpieczeństwa treści (CSP), baza danych nie jest dostępna z internetu, a do serwera można zalogować się tylko kluczem.</p>
+
+    <h2>13. Zmiany polityki</h2>
+    <p>Datę ostatniej zmiany podajemy na górze strony. O zmianach, które dotyczą osób, które wyraziły zgodę na wiadomości, poinformujemy je mailem.</p>
+  </Prose>
+</Base>

@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import { site } from '../lib/site';
+
+// Źródło prawdy: server/src/moduly/*.ts. Zmiana progu lub wagi w kodzie = zmiana tutaj i nowa wersja metodologii.
+const WERSJA = '0.3.0';
+type S = [nazwa: string, waga: string, reguly: string];
+const kategorie: { nazwa: string; opis: string; s: S[] }[] = [
+  { nazwa: 'Szybkość i SEO', opis: 'Czy Google może stronę znaleźć, zrozumieć i czy szybko się ładuje.', s: [
+    ['Czas odpowiedzi serwera (TTFB)', '2', 'OK poniżej 600 ms, uwaga do 1500 ms, błąd powyżej. Mierzony z naszego serwera w Niemczech.'],
+    ['Waga dokumentu HTML', '1', 'OK poniżej 200 KB, uwaga do 600 KB, błąd powyżej.'],
+    ['Strona może trafić do Google', '3', 'Błąd, gdy meta robots albo nagłówek X-Robots-Tag zawiera noindex.'],
+    ['Plik robots.txt', '1 (3 przy blokadzie)', 'Uwaga, gdy go nie ma; błąd, gdy blokuje całą stronę dla Googlebota.'],
+    ['Mapa strony', '1', 'Uwaga, gdy nie ma sitemap.xml ani wpisu w robots.txt.'],
+    ['Tytuł (title)', '2', 'OK przy 25–65 znakach, uwaga poza tym zakresem, błąd przy braku.'],
+    ['Opis (meta description)', '1', 'OK przy 70–165 znakach, uwaga poza zakresem, błąd przy braku.'],
+    ['Adres kanoniczny', '1', 'Uwaga, gdy go brak albo wskazuje inną domenę.'],
+    ['Wersja na telefony (viewport)', '2', 'Błąd, gdy brak meta viewport.'],
+    ['Język strony (lang)', '0,5', 'Uwaga, gdy brak atrybutu lang.'],
+    ['Jeden nagłówek H1', '2', 'OK przy dokładnie jednym, błąd przy braku, uwaga przy kilku.'],
+    ['Hierarchia nagłówków', '1', 'Uwaga przy przeskoku poziomu (np. H2 → H4).'],
+    ['Opisy obrazów (alt)', '1', 'OK, gdy wszystkie mają alt; uwaga, gdy brakuje w mniej niż 25%; błąd powyżej.'],
+    ['Formaty obrazów', '1', 'Uwaga, gdy ponad połowa obrazów to PNG/JPG bez wersji WebP/AVIF.'],
+    ['Wydajność na telefonie (Lighthouse)', '3', 'Z Google PageSpeed Insights: OK od 90, uwaga od 50, błąd poniżej.'],
+    ['Core Web Vitals od użytkowników', '3', 'Ocena Google z danych prawdziwych użytkowników (28 dni): szybka OK, średnia uwaga, wolna błąd. Przy małym ruchu Google nie ma danych: nie dotyczy.'],
+    ['Waga całej strony', '1', 'Zmierzona w przeglądarce: OK poniżej 1,5 MB, uwaga do 3 MB, błąd powyżej.'],
+  ]},
+  { nazwa: 'AI SEO', opis: 'Czy wyszukiwarki i asystenci AI mogą stronę czytać i cytować.', s: [
+    ['Dostęp wyszukiwarek AI', '3', 'Błąd, gdy robots.txt blokuje OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot lub Claude-User.'],
+    ['Roboty trenujące modele', '0,5', 'Zawsze OK: blokada GPTBot, ClaudeBot, Google-Extended czy CCBot to wybór właściciela, nie błąd. Tylko informujemy.'],
+    ['Dane strukturalne JSON-LD', '2', 'Błąd przy błędnym JSON, uwaga przy braku.'],
+    ['Fakty o firmie', '1', 'Uwaga, gdy w danych strukturalnych nie ma typu Organization, LocalBusiness, WebSite ani pokrewnego.'],
+    ['Pytania z krótkimi odpowiedziami', '1', 'OK przy FAQPage albo co najmniej dwóch nagłówkach-pytaniach z odpowiedzią 8–80 słów.'],
+    ['Plik llms.txt', '0,5', 'Uwaga przy braku. Niska waga, bo to dopiero propozycja standardu.'],
+  ]},
+  { nazwa: 'Bezpieczeństwo', opis: 'Szyfrowanie, nagłówki, poczta, zgody na śledzenie i aktualność oprogramowania.', s: [
+    ['Wymuszone HTTPS', '3', 'Błąd, gdy http:// nie przekierowuje na https://.'],
+    ['Certyfikat SSL', '3', 'Błąd przy nieważnym, uwaga, gdy wygasa za mniej niż 14 dni.'],
+    ['HSTS', '1', 'Uwaga przy braku albo max-age krótszym niż 6 miesięcy.'],
+    ['Ochrona przed osadzaniem w ramce', '1', 'Uwaga bez X-Frame-Options i bez CSP frame-ancestors.'],
+    ['X-Content-Type-Options', '1', 'Uwaga bez nosniff.'],
+    ['Referrer-Policy', '0,5', 'Uwaga przy braku.'],
+    ['Content-Security-Policy', '1', 'Uwaga przy braku.'],
+    ['Ujawnione wersje oprogramowania', '1', 'Uwaga, gdy nagłówki lub meta generator pokazują numery wersji.'],
+    ['SPF', '2', 'Błąd przy braku (gdy domena odbiera pocztę) albo zakończeniu +all/?all.'],
+    ['DMARC', '2', 'Błąd przy braku (gdy domena odbiera pocztę), uwaga przy p=none.'],
+    ['CAA', '0,5', 'Uwaga przy braku.'],
+    ['Trackery przed zgodą (RODO)', '3', 'Przeglądarka wchodzi na stronę bez klikania banera. Błąd, gdy ruszają narzędzia analityczne lub piksele reklamowe albo zapisują się ich ciasteczka; uwaga, gdy to wyłącznie serwowanie reklam Google.'],
+    ['Wersja PHP', '2', 'Błąd, gdy wersja ujawniona w nagłówku nie ma już wsparcia (dane endoflife.date).'],
+    ['Wersja WordPressa', '3', 'Błąd, gdy brakuje poprawek w używanej gałęzi; uwaga przy starszej gałęzi; ukryta wersja = OK.'],
+    ['Aktualność wtyczek i motywu', '2', 'Wersja z publicznego readme.txt / style.css porównana z katalogiem WordPress.org. Płatne i własne wtyczki: bez oceny.'],
+    ['Znane podatności', '3', 'Błąd, gdy wykryta wersja WordPressa, wtyczki lub motywu ma znaną lukę w bazie Wordfence Intelligence. Przy każdej luce link do jej opisu.'],
+    ['Publiczna lista kont, XML-RPC, listing uploads', '1 / 0,5 / 2', 'Uwaga przy liście loginów w REST API i włączonym XML-RPC; błąd przy listingu katalogu uploads.'],
+  ]},
+  { nazwa: 'Widoczność lokalna', opis: 'Tylko dla stron z adresem. Bez adresu cała kategoria: nie dotyczy.', s: [
+    ['Spójność nazwy, adresu i telefonu', '2', 'Uwaga, gdy adresu lub telefonu nie ma w danych strukturalnych albo nie zgadzają się z treścią.'],
+    ['Klikalny telefon i e-mail', '1 / 0,5', 'Uwaga bez linków tel: i mailto:.'],
+    ['Mapa lub wizytówka Google', '1', 'Uwaga bez osadzonej mapy ani linku do Profilu Firmy.'],
+    ['Miasto w tytule i nagłówku', '1', 'OK w obu, uwaga w jednym, błąd w żadnym.'],
+  ]},
+  { nazwa: 'Dostępność', opis: 'Automatyczny test axe-core według WCAG 2.2 AA na stronie głównej.', s: [
+    ['Naruszenia WCAG', '3 / 2 / 1 / 0,5', 'Każde naruszenie to osobna pozycja: krytyczne i poważne = błąd, umiarkowane i drobne = uwaga. Waga zależy od powagi.'],
+    ['Zaliczone reguły', '1', 'Każda zaliczona reguła liczy się jako OK z wagą 1. Automat wykrywa tylko część problemów z dostępnością: ręczny test z czytnikiem ekranu nadal jest potrzebny.'],
+  ]},
+  { nazwa: 'Sklep internetowy', opis: 'Tylko dla sklepów (platforma sklepowa albo koszyk z ofertą). Dla innych stron: nie dotyczy.', s: [
+    ['Dane sprzedawcy', '3', 'OK przy nazwie firmy i adresie z kodem pocztowym (strona główna i podstrony z dokumentami), uwaga przy jednym z nich, błąd przy braku obu.'],
+    ['NIP', '2', 'OK przy poprawnej sumie kontrolnej, błąd przy błędnej, uwaga przy braku. Numeru nie zapisujemy.'],
+    ['Regulamin, polityka prywatności', '3 / 2', 'Błąd, gdy na stronie głównej nie ma linku.'],
+    ['Prawo odstąpienia (14 dni)', '3', 'OK przy informacji z terminem 14 dni, uwaga przy wzmiance bez terminu, błąd przy braku.'],
+    ['Reklamacje, dostawa i płatności', '2 / 1', 'Uwaga przy braku informacji.'],
+    ['Omnibus', '3', 'Na stronach produktów z przekreśloną ceną szukamy informacji o najniższej cenie z 30 dni: brak = błąd. Promocja tylko na liście, bez otwartej strony produktu = uwaga. Bez promocji: nie dotyczy.'],
+    ['Dane strukturalne produktu', '1', 'Uwaga, gdy nie wszystkie sprawdzone strony produktów mają dane Product.'],
+  ]},
+];
+const historia = [
+  ['0.3.0', '2026-12-03', 'Nowa kategoria „Sklep internetowy”.'],
+  ['0.2.0', '2026-12-03', 'Silnik strony: wersja PHP, WordPress, wtyczki i motyw, znane podatności (Wordfence), lista kont, XML-RPC, listing uploads.'],
+  ['0.1.0', '2026-12-02', 'Pierwsza wersja: szybkość i SEO, AI SEO, bezpieczeństwo, widoczność lokalna, dostępność.'],
+];
+const ld = {
+  '@context': 'https://schema.org', '@type': 'TechArticle', headline: 'Jak mierzymy: metodologia audytu WebMeter',
+  inLanguage: 'pl', dateModified: site.regulaminWersja, version: WERSJA,
+  author: { '@type': 'Person', name: site.administrator, url: `${site.url}/o-webmeter` },
+  publisher: { '@type': 'Organization', name: site.nazwa, url: site.url },
+};
+---
+<Base title="Jak mierzymy: metodologia audytu · WebMeter" description={`Każde sprawdzenie audytu WebMeter z wagą, progami i źródłem danych. Jak liczymy wynik, czego nie mierzymy i historia wersji (obecnie ${WERSJA}).`}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <Prose kicker="Metodologia" tytul="Jak mierzymy" aktualizacja={site.regulaminWersja}>
+    <p>Wynik WebMeter liczymy według jawnych reguł, bez sztucznej inteligencji i bez ręcznych poprawek. Poniżej każde sprawdzenie z wagą i progami. Obecna wersja metodologii: <strong>{WERSJA}</strong>. Każdy raport pokazuje wersję, według której go policzono.</p>
+
+    <h2>Zasady</h2>
+    <ul>
+      <li><strong>Tylko dane publiczne.</strong> Sprawdzamy to, co widzi każdy odwiedzający: kod strony, nagłówki, publiczne pliki, DNS, certyfikat i zachowanie strony w przeglądarce bez klikania zgód. Pełna lista pobieranych zasobów jest na stronie <a href="/bot">WebMeterBot</a>.</li>
+      <li><strong>Dowód przy każdym wyniku.</strong> Raport pokazuje, co dokładnie zobaczyliśmy, a przy problemie, jak go naprawić.</li>
+      <li><strong>„Nie dotyczy” zamiast zgadywania.</strong> Gdy czegoś nie da się zmierzyć albo nie ma sensu (np. sklep na stronie bez sklepu), sprawdzenie nie wpływa na wynik.</li>
+    </ul>
+
+    <h2>Jak liczymy wynik</h2>
+    <ul>
+      <li>Każde sprawdzenie daje punkty: <strong>OK = 1</strong>, <strong>uwaga = 0,5</strong>, <strong>błąd = 0</strong>. „Nie dotyczy” pomijamy.</li>
+      <li>Wynik kategorii to średnia ważona punktów, przeliczona na skalę 0–100.</li>
+      <li>Wynik ogólny to zwykła średnia kategorii, które dotyczą strony. Kategoria „nie dotyczy” go nie zaniża.</li>
+      <li>Gdy strona blokuje nasze sprawdzenie (kody 401, 403, 429, 503) albo się nie wczytuje, nie podajemy wyniku ogólnego. Pokazujemy tylko to, co dało się sprawdzić z zewnątrz.</li>
+    </ul>
+
+    {kategorie.map((k) => (
+      <>
+        <h2>{k.nazwa}</h2>
+        <p>{k.opis}</p>
+        <ul>
+          {k.s.map(([n, w, r]) => <li><strong>{n}</strong> (waga {w}): {r}</li>)}
+        </ul>
+      </>
+    ))}
+
+    <h2>Źródła danych</h2>
+    <ul>
+      <li>Własne pobranie strony, DNS i certyfikatu z serwera w Niemczech (OVHcloud) oraz przeglądarka Chromium.</li>
+      <li>Google PageSpeed Insights: wynik Lighthouse na telefonie i Core Web Vitals z danych użytkowników Chrome.</li>
+      <li>axe-core (Deque) do testu WCAG, z polskimi opisami.</li>
+      <li>endoflife.date (wsparcie wersji PHP i WordPressa), api.wordpress.org (najnowsze wersje wtyczek i motywów), Wordfence Intelligence (znane podatności, licencja Defiant Inc.).</li>
+      <li>W szybkich narzędziach dodatkowo: lista ostrzeżeń CERT Polska, rejestry domen (RDAP, w tym NASK dla .pl) i wykaz podatników VAT Ministerstwa Finansów.</li>
+    </ul>
+
+    <h2>Czego nie mierzymy i ograniczenia</h2>
+    <ul>
+      <li>Badamy stronę główną. Podstrony tylko w wąskim zakresie: dokumenty i kilka produktów w sklepach.</li>
+      <li>Nie testujemy zabezpieczeń: nie logujemy się, nie wysyłamy formularzy i nie szukamy ukrytych plików.</li>
+      <li>Strona może działać inaczej dla naszego robota niż dla ludzi (blokady, wersje dla krajów). Wtedy wynik może być niepełny.</li>
+      <li>Wyniki Lighthouse różnią się między pomiarami o kilka punktów. To cecha narzędzia, nie błąd strony.</li>
+      <li>Sprawdzenia sklepu i widoczności lokalnej opierają się na rozpoznawaniu tekstu. Mogą przeoczyć informację zapisaną nietypowo, dlatego piszemy „nie znaleźliśmy”, a nie „nie ma”.</li>
+      <li>Raport nie jest poradą prawną ani gwarancją bezpieczeństwa. Brak znanych podatności nie oznacza, że strona jest odporna na włamania.</li>
+    </ul>
+
+    <h2>Historia wersji</h2>
+    <ul>
+      {historia.map(([v, d, o]) => <li><strong>{v}</strong> ({d}): {o}</li>)}
+    </ul>
+    <p>Widzisz błąd w metodologii albo w wyniku swojej strony? Napisz na <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+  </Prose>
+</Base>

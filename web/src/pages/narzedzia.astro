@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+const narzedzia = [
+  { href: '/test-szybkosci-strony', t: 'Test szybkości strony', d: 'Wynik Lighthouse na telefonie, Core Web Vitals od użytkowników i czas odpowiedzi serwera.' },
+  { href: '/sprawdz-ssl', t: 'Sprawdź certyfikat SSL', d: 'Ważność, wystawca, wersja TLS, przekierowanie na HTTPS i HSTS.' },
+  { href: '/czy-strona-jest-bezpieczna', t: 'Czy strona jest bezpieczna?', d: 'Lista ostrzeżeń CERT Polska, wiek domeny i szyfrowane połączenie.' },
+  { href: '/czy-sklep-internetowy-jest-wiarygodny', t: 'Czy sklep internetowy jest wiarygodny?', d: 'Przed zakupem: CERT Polska, wiek domeny, dane sprzedawcy, NIP w wykazie VAT, regulamin, zwroty i kontakt.' },
+  { href: '/sprawdz-wordpress', t: 'Sprawdź WordPressa', d: 'Wersja, aktualność wtyczek i motywu, znane podatności, wersja PHP i lista kont.' },
+  { href: '/sprawdz-dmarc-spf', t: 'Sprawdź DMARC i SPF', d: 'Czy ktoś może wysłać maila, podszywając się pod Twoją domenę.' },
+  { href: '/naglowki-bezpieczenstwa', t: 'Nagłówki bezpieczeństwa HTTP', d: 'HSTS, CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy.' },
+  { href: '/roboty-ai-robots-txt', t: 'Roboty AI w robots.txt', d: 'Czy ChatGPT, Perplexity i Claude mogą cytować Twoją stronę.' },
+  { href: '/llms-txt', t: 'llms.txt: tester i generator', d: 'Sprawdź plik i wygeneruj szkic z mapy strony.' },
+  { href: '/', t: 'Pełny audyt strony', d: 'Wszystko naraz: szybkość, SEO, widoczność w AI, bezpieczeństwo, widoczność lokalna i dostępność.' },
+];
+---
+<Base title="Darmowe narzędzia do sprawdzania stron · WebMeter" description="Darmowe narzędzia WebMeter: test szybkości strony, SSL, bezpieczeństwo strony, skaner WordPressa, DMARC i SPF, nagłówki bezpieczeństwa, roboty AI i llms.txt. Bez rejestracji.">
+  <section class="wrap nz">
+    <p class="kicker">Narzędzia</p>
+    <h1>Darmowe narzędzia do sprawdzania stron</h1>
+    <p class="lead">Szybkie sprawdzenia z wynikiem od razu, bez rejestracji i bez podawania maila.</p>
+    <ul class="lista">
+      {narzedzia.map((n) => (<li><a href={n.href}><span class="t">{n.t}</span><span class="d">{n.d}</span></a></li>))}
+    </ul>
+  </section>
+</Base>
+<style>
+  .nz { padding-top: 56px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-size: clamp(2.25rem, 4.5vw, 3.25rem); font-weight: 600; }
+  .lead { color: var(--muted); font-size: 1.125rem; }
+  .lista { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 16px; }
+  .lista a { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 24px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+  .lista a:hover { border-color: var(--accent); }
+  .t { font: 600 1.25rem var(--font-head); color: var(--text-strong); letter-spacing: -0.02em; }
+  .d { color: var(--muted); font-size: 0.9375rem; }
+</style>

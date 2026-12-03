@@ -1,0 +1,19 @@
+---
+import Logo from './Logo.astro';
+---
+<header class="wrap">
+  <div class="bar">
+    <Logo />
+    <nav aria-label="Główna">
+      <a href="/#co-mierzymy">Co mierzymy</a>
+      <a href="/#jak-to-dziala">Jak to działa</a>
+      <a href="/narzedzia">Narzędzia</a>
+      <a href="/#pytania">Pytania</a>
+    </nav>
+  </div>
+</header>
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 32px; font-size: 0.9375rem; }
+  nav a { padding: 10px 0; }
+</style>

@@ -1,0 +1,36 @@
+---
+import StronaNarzedzia from '../components/StronaNarzedzia.astro';
+const faq = [
+  { q: 'Jak sprawdzić, czy sklep internetowy jest wiarygodny?', a: 'Wpisz adres sklepu powyżej: sprawdzimy listę ostrzeżeń CERT Polska, wiek domeny, certyfikat, dane sprzedawcy, NIP w wykazie podatników VAT, regulamin, prawo do zwrotu i kontakt. Ręcznie warto dodatkowo poszukać opinii o sklepie poza jego stroną i porównać ceny: towar dużo tańszy niż wszędzie indziej to klasyczna przynęta.' },
+  { q: 'Skąd sprawdzacie NIP sklepu?', a: 'Z oficjalnego wykazu podatników VAT Ministerstwa Finansów (tzw. biała lista). Pokazujemy nazwę firmy, do której należy NIP, jej status VAT i to, czy ta nazwa pojawia się na stronie sklepu. W wykazie nie ma jednak np. działalności nierejestrowanych, więc brak w nim nie oznacza od razu oszustwa.' },
+  { q: 'Czy dobry wynik oznacza, że sklep jest uczciwy?', a: 'Nie. Sprawdzamy sygnały, które da się zobaczyć z zewnątrz. Oszust może mieć regulamin i podać cudzy NIP. Dobry wynik znaczy tylko tyle, że podstawy są w porządku. Przy większych kwotach wybieraj płatność, którą da się odwrócić, na przykład kartą.' },
+  { q: 'Jak bezpiecznie zapłacić w nieznanym sklepie?', a: 'Najbezpieczniej kartą płatniczą albo za pobraniem. Przy płatności kartą bank może przeprowadzić procedurę obciążenia zwrotnego (chargeback), gdy towar nie dotrze. Unikaj zwykłego przelewu na prywatne konto i płatności, której nie da się cofnąć.' },
+  { q: 'Co zrobić, jeśli sklep mnie oszukał?', a: 'Jeśli płaciłeś kartą, od razu zgłoś sprawę w banku. Oszustwo zgłoś na policję, a fałszywy sklep CERT Polska na incydent.cert.pl, żeby trafił na listę ostrzeżeń. W sporze z prawdziwym, ale nieuczciwym sprzedawcą pomoże miejski lub powiatowy rzecznik konsumentów, a przy sklepach z innych krajów UE Europejskie Centrum Konsumenckie.' },
+  { q: 'Czy zapisujecie wyniki albo dane firm?', a: 'Nie. Szybkie narzędzia nie zapisują ani adresu sklepu, ani wyniku. Odpowiedź z wykazu VAT trzymamy przez dobę tylko w pamięci serwera, żeby nie pytać rejestru wiele razy o ten sam numer.' },
+];
+---
+<StronaNarzedzia
+  title="Czy sklep internetowy jest wiarygodny? Sprawdź przed zakupem · WebMeter"
+  description="Sprawdź sklep internetowy przed zakupem: lista ostrzeżeń CERT Polska, wiek domeny, dane sprzedawcy, NIP w wykazie VAT, regulamin, zwroty i kontakt. Za darmo, bez rejestracji."
+  kicker="Darmowe narzędzie" h1="Czy sklep internetowy jest wiarygodny?"
+  lead="Sprawdź sklep, zanim zapłacisz: ostrzeżenia CERT Polska, wiek domeny, dane sprzedawcy, NIP w rejestrze Ministerstwa Finansów, regulamin, prawo do zwrotu i kontakt."
+  typ="sklep" przycisk="Sprawdź sklep" nazwaNarzedzia="Sprawdzenie wiarygodności sklepu" faq={faq}>
+  <h2>Co sprawdzamy</h2>
+  <ul>
+    <li><strong>Lista ostrzeżeń CERT Polska</strong>: oficjalna lista stron wyłudzających dane i pieniądze.</li>
+    <li><strong>Wiek domeny</strong>: fałszywe sklepy często działają na domenach zarejestrowanych kilka tygodni wcześniej.</li>
+    <li><strong>Szyfrowane połączenie</strong>: ważny certyfikat i wymuszone HTTPS.</li>
+    <li><strong>Dane sprzedawcy</strong>: nazwa firmy, adres i NIP z poprawną sumą kontrolną.</li>
+    <li><strong>NIP w wykazie podatników VAT</strong>: do jakiej firmy należy numer, czy jest czynna i czy jej nazwa jest na stronie sklepu.</li>
+    <li><strong>Regulamin, zwrot w 14 dni i kontakt</strong>: bez nich trudno odzyskać pieniądze, gdy coś pójdzie nie tak.</li>
+  </ul>
+  <h2>Sygnały ostrzegawcze, których nie sprawdzi żaden automat</h2>
+  <ul>
+    <li>Ceny dużo niższe niż w innych sklepach, zwłaszcza na markową elektronikę, odzież i kosmetyki.</li>
+    <li>Presja czasu: „ostatnia sztuka”, licznik, który zawsze pokazuje kilka minut.</li>
+    <li>Płatność tylko przelewem na konto osoby prywatnej albo przez nietypowy serwis.</li>
+    <li>Brak opinii o sklepie poza jego stroną albo same entuzjastyczne opinie bez szczegółów.</li>
+    <li>Adres strony łudząco podobny do znanej marki (dodatkowa litera, inna końcówka domeny).</li>
+  </ul>
+  <p>Prowadzisz sklep? Ten sam zestaw i dużo więcej, łącznie z Omnibusem i danymi strukturalnymi produktów, sprawdza <a href="/">pełny audyt</a> w kategorii „Sklep internetowy”. Ogólne sygnały bezpieczeństwa każdej strony pokazuje też test <a href="/czy-strona-jest-bezpieczna">czy strona jest bezpieczna</a>.</p>
+</StronaNarzedzia>

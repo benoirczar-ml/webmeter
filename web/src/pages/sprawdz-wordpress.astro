@@ -1,0 +1,39 @@
+---
+import StronaNarzedzia from '../components/StronaNarzedzia.astro';
+const faq = [
+  { q: 'Jak sprawdzić, czy strona jest na WordPressie?', a: 'Wpisz adres powyżej. Sprawdzamy ślady, które WordPress zostawia w kodzie każdej strony: katalogi wp-content i wp-includes, nagłówek REST API i znacznik generatora. Ręcznie: otwórz źródło strony (Ctrl+U) i poszukaj „wp-content”.' },
+  { q: 'Skąd wiecie, jakiej wersji używa strona?', a: 'Tylko z tego, co strona pokazuje publicznie: znacznik meta generator, numer w adresach plików rdzenia WordPressa albo kanał RSS. Jeśli wersja jest ukryta, uznajemy to za dobrą praktykę i niczego nie zgadujemy.' },
+  { q: 'Jak sprawdzacie wtyczki?', a: 'Wtyczki i motyw rozpoznajemy po adresach plików w kodzie strony. Wersję czytamy z ich publicznego pliku readme.txt albo style.css i porównujemy z katalogiem WordPress.org. Płatne i własne wtyczki oznaczamy jako „bez oceny”, bo nie ma ich w publicznym katalogu.' },
+  { q: 'Skąd jest lista podatności?', a: 'Z bazy Wordfence Intelligence, która zbiera znane luki w WordPressie, wtyczkach i motywach. Przy każdej znalezionej luce dajemy link do jej opisu. Brak podatności na liście oznacza, że nie znamy luk w wersjach, które dało się odczytać, a nie gwarancję bezpieczeństwa.' },
+  { q: 'Czy to narzędzie coś zmienia na mojej stronie albo ją atakuje?', a: 'Nie. Pobieramy tylko publiczne strony i pliki, tak jak zwykły odwiedzający: stronę główną, readme wtyczek, publiczne API i kanał RSS. Nie próbujemy się logować i nie szukamy ukrytych plików ani kopii zapasowych.' },
+  { q: 'Co zrobić, jeśli wynik pokazuje problemy?', a: 'Zacznij od aktualizacji: WordPress, potem wtyczki i motyw (Kokpit → Aktualizacje), najlepiej po zrobieniu kopii strony. Nieużywane wtyczki usuń. Pozostałe punkty, jak lista kont czy XML-RPC, wyłączysz wtyczką bezpieczeństwa albo w konfiguracji serwera.' },
+];
+---
+<StronaNarzedzia
+  title="Sprawdź WordPressa: wersja, wtyczki i bezpieczeństwo · WebMeter"
+  description="Sprawdź, czy strona jest na WordPressie, jaka to wersja, czy wtyczki są aktualne i czy mają znane podatności. Także wersja PHP, lista kont i XML-RPC. Za darmo."
+  kicker="Darmowe narzędzie" h1="Sprawdź WordPressa: wersja, wtyczki i bezpieczeństwo"
+  lead="Czy strona jest na WordPressie, czy wersja i wtyczki są aktualne, czy mają znane luki, jaka jest wersja PHP i czy strona nie pokazuje loginów. Wynik w kilka sekund."
+  typ="wordpress" przycisk="Sprawdź WordPressa" nazwaNarzedzia="Skaner WordPressa" faq={faq}>
+  <h2>Co sprawdzamy</h2>
+  <ul>
+    <li><strong>Platforma</strong>: WordPress, WooCommerce, a dla innych stron m.in. PrestaShop, Shopify, Shoper, IdoSell, Joomla i Drupal.</li>
+    <li><strong>Wersja WordPressa</strong>: czy ma najnowsze poprawki bezpieczeństwa w swojej gałęzi i czy jest najnowsza.</li>
+    <li><strong>Wtyczki i motyw</strong>: wykryte wersje kontra najnowsze z katalogu WordPress.org.</li>
+    <li><strong>Znane podatności</strong>: luki opisane w bazie Wordfence Intelligence dla wykrytych wersji, z linkami do opisów.</li>
+    <li><strong>Wersja PHP</strong>: jeśli serwer ją ujawnia, sprawdzamy, czy nadal dostaje poprawki bezpieczeństwa.</li>
+    <li><strong>Publiczna lista kont</strong>: czy REST API pokazuje loginy użytkowników, co ułatwia zgadywanie haseł.</li>
+    <li><strong>XML-RPC i listing katalogów</strong>: czy xmlrpc.php jest włączony i czy katalog uploads pokazuje listę plików.</li>
+  </ul>
+  <h2>Dlaczego to ważne</h2>
+  <p>Większość włamań na strony z WordPressem nie wymaga żadnego geniuszu: automaty skanują internet w poszukiwaniu znanych luk w starych wersjach wtyczek i wchodzą tam, gdzie ktoś nie zrobił aktualizacji. Dlatego aktualność wtyczek to najważniejsza rzecz, jaką możesz sprawdzić.</p>
+  <h2>Jak to poprawić krok po kroku</h2>
+  <ul>
+    <li>Zrób kopię strony i bazy danych (większość hostingów ma to w panelu).</li>
+    <li>Zaktualizuj WordPressa, potem wtyczki i motyw. Włącz automatyczne aktualizacje poprawek.</li>
+    <li>Usuń nieużywane wtyczki i motywy, a nie tylko je wyłączaj.</li>
+    <li>Poproś hosting o wspieraną wersję PHP.</li>
+    <li>Ukryj listę użytkowników i wyłącz XML-RPC, jeśli z niego nie korzystasz.</li>
+  </ul>
+  <p>Skaner WordPressa to część <a href="/">pełnego audytu strony</a>, który sprawdza też szybkość, SEO, widoczność w AI, trackery przed zgodą na cookies i dostępność.</p>
+</StronaNarzedzia>
