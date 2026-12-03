@@ -1,0 +1,54 @@
+# Wdrożenie na VPS po pushu do main (albo ręcznie: Actions → Deploy → Run workflow).
+# Sekrety (Settings → Secrets and variables → Actions):
+#   SSH_HOST         IP serwera
+#   SSH_USER         użytkownik z utwardzenie.sh
+#   SSH_KEY          prywatny klucz deploy (osobny, tylko do wdrożeń)
+#   SSH_KNOWN_HOSTS  wynik: ssh-keyscan -t ed25519 <IP>
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: { group: deploy, cancel-in-progress: false }
+
+jobs:
+  deploy:
+    # działa tylko w repo produkcyjnym (zmienna repozytorium WDROZENIE=tak)
+    if: vars.WDROZENIE == 'tak'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+
+      - name: Build strony
+        working-directory: web
+        run: npm ci --no-audit --no-fund && npm run build
+
+      - name: Klucz SSH
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Wysyłka na serwer
+        run: |
+          rsync -az --delete \
+            --exclude .git --exclude node_modules --exclude .astro --exclude .env --exclude .claude \
+            -e "ssh -i ~/.ssh/id_deploy" \
+            ./ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/srv/webmeter/"
+
+      - name: Start usług
+        run: |
+          ssh -i ~/.ssh/id_deploy "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            'cd /srv/webmeter && test -f .env && docker compose up -d --build --remove-orphans && docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile && docker compose ps'
+
+      - name: IndexNow (Bing, Yandex, Seznam)
+        continue-on-error: true
+        run: |
+          sleep 5
+          URLS=$(curl -s https://webmeter.pl/sitemap.xml | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' | python3 -c 'import sys,json; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          curl -s -o /dev/null -w "IndexNow: %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H 'content-type: application/json; charset=utf-8' \
+            -d "{\"host\":\"webmeter.pl\",\"key\":\"74652e10d9ac5949832f1f5b72d047a5\",\"keyLocation\":\"https://webmeter.pl/74652e10d9ac5949832f1f5b72d047a5.txt\",\"urlList\":$URLS}"

@@ -1,0 +1,30 @@
+# Monitoring dostępności: co 15 minut. Nieudane uruchomienie = mail od GitHuba do autora tego pliku.
+# GitHub potrafi opóźniać zadania cykliczne o kilka–kilkanaście minut; do wykrywania awarii to wystarcza.
+name: Monitoring
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  sprawdz:
+    # działa tylko w repo produkcyjnym (zmienna repozytorium WDROZENIE=tak)
+    if: vars.WDROZENIE == 'tak'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Strona, API i pliki dla robotów
+        run: |
+          set -e
+          sprawdz() { kod=$(curl -s -o /tmp/odp -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 "$1"); echo "$1 -> $kod"; [ "$kod" = "200" ] || { echo "::error::$1 zwraca $kod"; exit 1; }; }
+          sprawdz https://webmeter.pl/
+          grep -q 'WebMeter' /tmp/odp || { echo "::error::strona główna bez treści"; exit 1; }
+          sprawdz https://webmeter.pl/api/zdrowie
+          sprawdz https://webmeter.pl/sitemap.xml
+          sprawdz https://webmeter.pl/robots.txt
+      - name: Certyfikat (ostrzeżenie poniżej 14 dni)
+        run: |
+          koniec=$(echo | openssl s_client -connect webmeter.pl:443 -servername webmeter.pl 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
+          dni=$(( ($(date -d "$koniec" +%s) - $(date +%s)) / 86400 ))
+          echo "Certyfikat ważny jeszcze $dni dni"
+          [ "$dni" -ge 14 ] || { echo "::error::Certyfikat wygasa za $dni dni (Caddy powinien go odnowić)"; exit 1; }

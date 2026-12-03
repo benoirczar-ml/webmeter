@@ -15,7 +15,7 @@ Projekt zaprojektowany, zbudowany i utrzymywany samodzielnie: od kodu, przez ser
 | Kolejka skanów | pg-boss na PostgreSQL 17 |
 | Skaner | Chromium bez interfejsu w osobnej sieci Dockera, z firewallem blokującym sieci prywatne (ochrona przed SSRF) |
 | Serwer | VPS, Docker Compose, Caddy (HTTPS, nagłówki bezpieczeństwa, CSP) |
-| Wdrożenie i monitoring | GitHub Actions, IndexNow, codzienne kopie bazy |
+| CI, wdrożenie i monitoring | GitHub Actions: testy, typy i build przy każdym pushu; wdrożenie przez SSH, monitoring co 15 min, IndexNow; codzienne kopie bazy |
 
 ## Wybrane rozwiązania
 
