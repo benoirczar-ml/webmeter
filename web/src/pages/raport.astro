@@ -61,4 +61,26 @@ import Base from '../layouts/Base.astro';
   .raport :global(details .lista) { margin-top: 8px; }
   .raport :global(.stopka-raportu) { display: flex; flex-wrap: wrap; gap: 16px 28px; color: var(--muted); font-size: 0.9375rem; border-top: 1px solid var(--line); padding-top: 24px; }
   .raport :global(.stopka-raportu a) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .raport :global(.akcje) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .raport :global(.przycisk) { height: 44px; padding: 0 20px; border-radius: var(--radius); border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 600 0.9375rem var(--font-body); cursor: pointer; }
+  .raport :global(.przycisk.drugi) { background: transparent; color: var(--accent); }
+  .raport :global(.przycisk:focus-visible) { outline: 2px solid var(--text-strong); outline-offset: 2px; }
+
+  /* Druk i „Zapisz jako PDF”: jasne tło, bez menu i przycisków, karty nie łamią się między stronami. */
+  @media print {
+    :global(html:root) { --bg: #fff; --surface: #fff; --field: #fff; --line: #d5dbe1; --line-strong: #b8c0c8; --text: #1b2430; --text-strong: #000; --muted: #3d4752; --subtle: #56606b; --accent: #0b7a4b; --warn: #9a5b00; color-scheme: light; }
+    :global(body) { background: #fff; }
+    :global(body > header), :global(body > footer), :global(.skip), .raport :global(.akcje), .raport :global(.stopka-raportu a) { display: none !important; }
+    .raport { padding: 0; min-height: 0; }
+    [data-stan="ok"] .stan-ok { gap: 24px; }
+    .raport :global(.paski a) { border-color: var(--line); }
+    .raport :global(.spr), .raport :global(.paski li), .raport :global(.naglowek) { break-inside: avoid; }
+    .raport :global(section.kat h2) { break-after: avoid; }
+    .raport :global(summary) { display: none; }
+    .raport :global(.znak.blad) { background: #fde3d8; color: #8a2c00; }
+    .raport :global(.znak.uwaga) { background: #fff0cf; color: #6b4200; }
+    .raport :global(.znak.ok) { background: #dcf3e8; color: #0b5c39; }
+    .raport :global(.naprawa) { color: var(--text); }
+    @page { margin: 14mm; }
+  }
 </style>

@@ -5,11 +5,11 @@ import { site } from '../lib/site';
   <form id="skan-form" class="scan" novalidate>
     <div class="fields">
       <label>Adres strony<input name="domena" type="text" inputmode="url" autocomplete="url" placeholder="twojastrona.pl" class="mono" required></label>
-      <label>E-mail na raport<input name="email" type="email" autocomplete="email" placeholder="ty@firma.pl" required></label>
+      <label>E-mail <small>(opcjonalnie, wyślemy kopię linku)</small><input name="email" type="email" autocomplete="email" placeholder="ty@firma.pl"></label>
     </div>
     <label class="check"><input type="checkbox" name="regulamin" required><span>Akceptuję <a href="/regulamin">regulamin</a> (wymagane)</span></label>
-    <label class="check"><input type="checkbox" name="marketing"><span>Zgadzam się na otrzymywanie e-mailem od Jarosława Katy (WebMeter) przypomnień o ponownym pomiarze oraz informacji o nowych funkcjach i usługach WebMeter. Zgodę mogę wycofać w każdej chwili. (dobrowolne)</span></label>
-    <p class="info-dane">Adres e-mail wykorzystamy, żeby wysłać link do raportu. Kto przetwarza dane, po co i jak długo: <a href="/polityka-prywatnosci">polityka prywatności</a>.</p>
+    <label class="check"><input type="checkbox" name="marketing"><span>Zgadzam się na otrzymywanie e-mailem od Jarosława Katy (WebMeter) przypomnień o ponownym pomiarze oraz informacji o nowych funkcjach i usługach WebMeter. Zgodę mogę wycofać w każdej chwili. (dobrowolne, wymaga podania e-maila)</span></label>
+    <p class="info-dane">Raport otworzy się od razu na tej stronie, bez zakładania konta. Jeśli podasz e-mail, wyślemy na niego tylko link do raportu. Kto przetwarza dane, po co i jak długo: <a href="/polityka-prywatnosci">polityka prywatności</a>.</p>
     <div id="ts" class="ts" data-sitekey={site.turnstileSiteKey}></div>
     <button type="submit">Zmierz stronę</button>
     <p id="skan-blad" class="blad" role="alert" hidden></p>
@@ -24,7 +24,7 @@ import { site } from '../lib/site';
       <li data-krok="przegladarka">Przeglądarka: szybkość, trackery, dostępność, silnik strony</li>
       <li data-krok="analiza">Analiza i wynik</li>
     </ol>
-    <p id="postep-info" class="info">Zwykle trwa to 15–40 sekund. Raport otworzy się tutaj, a link wyślemy też na e-mail.</p>
+    <p id="postep-info" class="info">Zwykle trwa to 15–40 sekund. Raport otworzy się tutaj.</p>
   </section>
 </div>
 
@@ -75,7 +75,8 @@ import { site } from '../lib/site';
     blad.hidden = true;
     const d = new FormData(form);
     if (!String(d.get('domena') ?? '').trim()) return pokazBlad('Podaj adres strony.');
-    if (!String(d.get('email') ?? '').trim()) return pokazBlad('Podaj adres e-mail, na który wyślemy raport.');
+    const email = String(d.get('email') ?? '').trim();
+    if (d.get('marketing') && !email) return pokazBlad('Zgoda na wiadomości wymaga podania adresu e-mail.');
     if (!d.get('regulamin')) return pokazBlad('Zaakceptuj regulamin.');
     const przycisk = form.querySelector('button') as HTMLButtonElement;
     przycisk.disabled = true; przycisk.textContent = 'Wysyłanie…';
@@ -86,7 +87,7 @@ import { site } from '../lib/site';
       const r = await fetch('/api/skan', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          domena: d.get('domena'), email: d.get('email'), regulamin: true, marketing: !!d.get('marketing'),
+          domena: d.get('domena'), email, regulamin: true, marketing: !!d.get('marketing'),
           turnstile: tsToken(),
         }),
       });
@@ -105,9 +106,10 @@ import { site } from '../lib/site';
         if (s.status === 'kolejka' && s.przed > 0) info.textContent = `W kolejce przed Tobą: ${s.przed}.`;
         ustawKrok(etapNaKrok(s.status, s.etap));
         if (s.status === 'gotowy') { zrodlo.close(); panel.querySelectorAll('li').forEach((li) => { li.classList.add('zrobione'); li.classList.remove('teraz'); }); koniec(); }
-        if (s.status === 'blad') { zrodlo.close(); info.textContent = 'Nie udało się zbadać strony. Szczegóły wysłaliśmy mailem.'; }
+        if (s.status === 'blad') { zrodlo.close(); info.textContent = email ? 'Nie udało się zbadać strony. Szczegóły wysłaliśmy mailem.' : 'Nie udało się zbadać strony. Sprawdź adres i spróbuj ponownie za kilka minut.'; }
       };
-      zrodlo.onerror = () => { zrodlo.close(); info.textContent = `Połączenie przerwane, ale pomiar trwa dalej. Link do raportu przyjdzie na ${d.get('email')}.`; };
+      // Połączenie z postępem zerwane: pomiar trwa na serwerze, a token już mamy, więc po chwili po prostu otwieramy raport.
+      zrodlo.onerror = () => { zrodlo.close(); info.textContent = 'Połączenie przerwane, ale pomiar trwa dalej. Za chwilę otworzę raport…'; setTimeout(() => { location.href = `/raport?t=${encodeURIComponent(j.token)}`; }, 30_000); };
     } catch (err) {
       pokazBlad((err as Error).message);
       przycisk.disabled = false; przycisk.textContent = 'Zmierz stronę';

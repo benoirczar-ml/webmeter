@@ -7,7 +7,7 @@ import { wyslijOczekujace } from './core/wysylka.ts';
 import { NARZEDZIA, startListyCert } from './narzedzia.ts';
 import { migrujPodatnosci } from './core/podatnosci.ts';
 
-const REGULAMIN_WERSJA = process.env.REGULAMIN_WERSJA ?? '2026-12-03';
+const REGULAMIN_WERSJA = process.env.REGULAMIN_WERSJA ?? '2026-12-04';
 // Musi być identyczna z etykietą checkboxa w ScanForm.astro (zapisujemy dokładną treść zgody).
 export const TRESC_ZGODY = 'Zgadzam się na otrzymywanie e-mailem od Jarosława Katy (WebMeter) przypomnień o ponownym pomiarze oraz informacji o nowych funkcjach i usługach WebMeter. Zgodę mogę wycofać w każdej chwili.';
 const LIMIT_EMAIL = Number(process.env.LIMIT_EMAIL ?? 3);
@@ -42,8 +42,10 @@ app.get('/api/zdrowie', async () => ({ ok: true }));
 app.post('/api/skan', async (req, rep) => {
   const b = (req.body ?? {}) as Record<string, unknown>;
   if (b.regulamin !== true) return rep.code(400).send({ blad: 'Zaakceptuj regulamin.' });
-  const email = String(b.email ?? '').trim().toLowerCase();
-  if (!EMAIL.test(email) || email.length > 254) return rep.code(400).send({ blad: 'Podaj poprawny adres e-mail.' });
+  // E-mail jest dobrowolny: raport otwiera się w przeglądarce, mail to tylko kopia linku.
+  const email = String(b.email ?? '').trim().toLowerCase() || null;
+  if (email && (!EMAIL.test(email) || email.length > 254)) return rep.code(400).send({ blad: 'Podaj poprawny adres e-mail albo zostaw pole puste.' });
+  if (b.marketing === true && !email) return rep.code(400).send({ blad: 'Zgoda na wiadomości wymaga adresu e-mail.' });
   let domena: string;
   try { domena = normalizujDomene(String(b.domena ?? '')); } catch (e) {
     return rep.code(400).send({ blad: e instanceof BladAdresu ? e.message : 'Niepoprawny adres strony.' });
@@ -55,7 +57,7 @@ app.post('/api/skan', async (req, rep) => {
   const { rows: [lim] } = await baza.query(
     `SELECT count(*) FILTER (WHERE email = $1) AS e, count(*) FILTER (WHERE ip_skrot = $2) AS i
        FROM zlecenia WHERE utworzono > now() - interval '24 hours' AND (email = $1 OR ip_skrot = $2)`, [email, ip]);
-  if (Number(lim.e) >= LIMIT_EMAIL) return rep.code(429).send({ blad: `Limit: ${LIMIT_EMAIL} raporty na dobę na jeden adres e-mail.` });
+  if (email && Number(lim.e) >= LIMIT_EMAIL) return rep.code(429).send({ blad: `Limit: ${LIMIT_EMAIL} raporty na dobę na jeden adres e-mail.` });
   if (Number(lim.i) >= LIMIT_IP) return rep.code(429).send({ blad: 'Za dużo zleceń z tego połączenia. Spróbuj jutro.' });
 
   // Ten sam skan dla domeny: trwający albo gotowy z ostatnich 24 h.
@@ -71,7 +73,7 @@ app.post('/api/skan', async (req, rep) => {
     `INSERT INTO zlecenia (skan_id, token, email, ip_skrot, regulamin_wersja) VALUES ($1, $2, $3, $4, $5)`,
     [skan.id, token, email, ip, REGULAMIN_WERSJA]);
   // Zgoda marketingowa (dobrowolna, osobny checkbox): zapisujemy dokładną treść, datę i IP jako dowód zgody.
-  if (b.marketing === true) {
+  if (b.marketing === true && email) {
     await baza.query(
       `INSERT INTO zgody (email, tresc, ip, token) VALUES ($1, $2, $3, $4)
        ON CONFLICT (email) DO UPDATE SET tresc = EXCLUDED.tresc, ip = EXCLUDED.ip, utworzono = now()`,
@@ -79,11 +81,11 @@ app.post('/api/skan', async (req, rep) => {
   }
   // Zawsze próbujemy: jeśli skan skończył się w międzyczasie, worker mógł już rozesłać maile bez tego zlecenia.
   wyslijOczekujace(skan.id).catch((e) => req.log.error(e));
-  // Token raportu wraca do przeglądarki zlecającego (przekierowanie po skanie); ten sam link idzie mailem.
+  // Token raportu wraca do przeglądarki zlecającego (przekierowanie po skanie); jeśli podał e-mail, ten sam link idzie też mailem.
   return rep.code(202).send({ id: skan.id, status: skan.status, token });
 });
 
-// Postęp skanu na żywo (SSE). Bez wyników: raport przychodzi tylko mailem.
+// Postęp skanu na żywo (SSE). Bez wyników: raport otwiera się po tokenie zlecenia.
 app.get('/api/skan/:id/postep', async (req, rep) => {
   const id = (req.params as { id: string }).id;
   if (!/^[0-9a-f-]{36}$/.test(id)) return rep.code(404).send();
@@ -127,6 +129,7 @@ app.get('/api/raport/:token', async (req, rep) => {
   const r = (await baza.query(
     `UPDATE zlecenia z SET otwarto = coalesce(z.otwarto, now()) FROM skany s
       WHERE z.token = $1 AND s.id = z.skan_id RETURNING s.domena, s.status, s.raport, s.zakonczono`, [token])).rows[0];
+  if (r && (r.status === 'kolejka' || r.status === 'trwa')) return rep.code(202).send({ status: r.status });
   if (!r || r.status !== 'gotowy') return rep.code(404).send({ blad: 'Nie ma takiego raportu albo link wygasł.' });
   rep.header('cache-control', 'private, no-store').header('x-robots-tag', 'noindex');
   return r.raport;

@@ -13,7 +13,7 @@ Wyjątek z art. 30 ust. 5 nie ma zastosowania: przetwarzanie jest stałe, nie sp
 
 | # | Czynność | Cel | Podstawa | Osoby | Dane | Odbiorcy | Poza EOG | Usunięcie | Gdzie w kodzie |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Zlecenie audytu | wykonanie audytu, wysłanie linku | 6.1.b | zlecający | e-mail, token raportu, wersja regulaminu, czasy (zlecenie, wysyłka, pierwsze otwarcie) | OVH (serwer), Brevo (mail) | nie | 30 dni (`sprzataj`) | tabela `zlecenia`, api.ts `/api/skan`, wysylka.ts |
+| 1 | Zlecenie audytu | wykonanie audytu, wysłanie linku | 6.1.b | zlecający | token raportu, wersja regulaminu, czasy (zlecenie, pierwsze otwarcie); e-mail i czas wysyłki tylko, gdy podany (dobrowolny od 2026-12-04) | OVH (serwer), Brevo (mail) | nie | 30 dni (`sprzataj`) | tabela `zlecenia`, api.ts `/api/skan`, wysylka.ts |
 | 2 | Zgoda marketingowa | przypomnienia, informacje o funkcjach i usługach | 6.1.a + art. 398 PKE | osoby, które zaznaczyły zgodę | e-mail, treść zgody, IP, data, token wypisu | OVH, Brevo | nie | do wycofania (`/api/wypisz` kasuje wiersz) | tabela `zgody` |
 | 3 | Limity nadużyć | ochrona usługi | 6.1.f | zlecający, użytkownicy narzędzi | skrót IP (sól losowana codziennie, tylko w pamięci) | — | nie | zlecenia: 2 dni (`ip_skrot = NULL`); narzędzia: 1 h w pamięci | api.ts `skrotIp` |
 | 4 | Turnstile | ochrona formularzy | 6.1.f | osoby wypełniające formularz | IP, sygnały przeglądarki (po stronie Cloudflare) | Cloudflare (procesor) | tak, USA: DPF + SCC | wg Cloudflare | ScanForm.astro, turnstile.ts, api.ts `turnstileOk` |
@@ -79,3 +79,4 @@ Brak dziennika odwiedzin (Caddy bez `log`, Fastify `disableRequestLogging`). Log
 - 2026-12-03: narzędzie /czy-sklep-internetowy-jest-wiarygodny z wykazem VAT (API MF: 100 zapytań/dobę, nasz limit 90, cache 24 h w pamięci). Polityka uzupełniona.
 - 2026-12-03: kopie zapasowe bazy (serwer 7 dni + lustro na laptopie), test odtworzenia OK; monitoring dostępności (GitHub Actions co 15 min). Polityka: dopisany okres kopii.
 - 2026-12-03: anonimowy licznik wejść (zbiorcze liczby bez danych osobowych, z poszanowaniem GPC/DNT). Polityka, /o-webmeter i /zgodnosc-z-przepisami uzupełnione.
+- 2026-12-04: e-mail przy audycie dobrowolny (raport otwiera się w przeglądarce, PDF przez drukowanie po stronie użytkownika, bez przetwarzania na serwerze). Mniej danych; zaktualizowane polityka, regulamin (wersja 2026-12-04), /zgodnosc i strona główna.

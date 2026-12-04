@@ -56,12 +56,34 @@ function kategoria(k: Kat): HTMLElement {
   return sek;
 }
 
+// PDF bez obciążania serwera: drukowanie z przeglądarki („Zapisz jako PDF”) z osobnym stylem do druku.
+function akcje(): HTMLElement {
+  const pdf = el('button', 'przycisk', 'Pobierz PDF'); pdf.type = 'button';
+  pdf.addEventListener('click', () => window.print());
+  const kopiuj = el('button', 'przycisk drugi', 'Kopiuj link do raportu'); kopiuj.type = 'button';
+  kopiuj.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(location.href); kopiuj.textContent = 'Skopiowano'; } catch { kopiuj.textContent = 'Skopiuj adres z paska przeglądarki'; }
+    setTimeout(() => { kopiuj.textContent = 'Kopiuj link do raportu'; }, 2500);
+  });
+  return el('div', 'akcje', pdf, kopiuj, el('span', 'meta', 'Link działa 30 dni. W oknie drukowania wybierz „Zapisz jako PDF”.'));
+}
+// Do druku rozwijamy wszystkie sekcje, po druku przywracamy stan.
+let zwiniete: HTMLDetailsElement[] = [];
+addEventListener('beforeprint', () => { zwiniete = [...document.querySelectorAll<HTMLDetailsElement>('#raport details:not([open])')]; zwiniete.forEach((d) => { d.open = true; }); });
+addEventListener('afterprint', () => { zwiniete.forEach((d) => { d.open = false; }); zwiniete = []; });
+
 async function start() {
   const kontener = document.getElementById('raport') as HTMLElement;
   const token = new URLSearchParams(location.search).get('t') ?? '';
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) { kontener.dataset.stan = 'blad'; return; }
-  const r = await fetch(`/api/raport/${encodeURIComponent(token)}`).catch(() => null);
-  if (!r || !r.ok) { kontener.dataset.stan = 'blad'; return; }
+  // Pomiar może jeszcze trwać (np. po zerwanym połączeniu z postępem): czekamy do 3 minut.
+  let r: Response | null = null;
+  for (let i = 0; i < 60; i++) {
+    r = await fetch(`/api/raport/${encodeURIComponent(token)}`).catch(() => null);
+    if (!r || r.status !== 202) break;
+    await new Promise((ok) => setTimeout(ok, 3000));
+  }
+  if (!r || r.status !== 200) { kontener.dataset.stan = 'blad'; return; }
   const raport = (await r.json()) as Raport;
   document.title = `${raport.domena}: ${raport.wynik ?? '—'}/100 · Raport WebMeter`;
 
@@ -71,6 +93,7 @@ async function start() {
     el('div', undefined, el('p', 'kicker', 'Raport WebMeter'), el('h1', undefined, raport.domena), (() => { const m = el('p', 'meta', `Pomiar: ${data} · `); const a = el('a', undefined, `metodologia ${raport.wersja}`); a.href = '/jak-mierzymy'; m.append(a); return m; })(),
       raport.technologia?.length ? el('p', 'meta', `Wykryta technologia: ${raport.technologia.join(' · ')}`) : null));
   tresc.append(naglowek);
+  tresc.append(akcje());
   for (const u of raport.uwagi) tresc.append(el('p', 'uwaga-ogolna', u));
 
   const paski = el('ul', 'paski');

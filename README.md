@@ -2,7 +2,7 @@
 
 Darmowy audyt stron i sklepów internetowych: **[webmeter.pl](https://webmeter.pl)**.
 
-Wpisujesz adres, a po około minucie dostajesz raport z oceną w kilku kategoriach: szybkość, SEO, bezpieczeństwo, dostępność, technologia (WordPress, PHP, znane podatności) i wymogi prawne sklepów (regulamin, odstąpienie, reklamacje, Omnibus).
+Wpisujesz adres (bez konta i bez e-maila), a po około minucie dostajesz raport do pobrania jako PDF, z oceną w kilku kategoriach: szybkość, SEO, bezpieczeństwo, dostępność, technologia (WordPress, PHP, znane podatności) i wymogi prawne sklepów (regulamin, odstąpienie, reklamacje, Omnibus).
 
 Projekt zaprojektowany, zbudowany i utrzymywany samodzielnie: od kodu, przez serwer, po zgodność z RODO.
 

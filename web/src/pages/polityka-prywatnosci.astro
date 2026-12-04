@@ -13,7 +13,7 @@ import { site } from '../lib/site';
 
     <h2>2. Dane osób korzystających z serwisu</h2>
     <ul>
-      <li><strong>Zlecenie audytu</strong>: adres e-mail, link do raportu, wersja zaakceptowanego regulaminu, czas zlecenia, wysyłki i pierwszego otwarcia raportu. <em>Cel:</em> wykonanie audytu i wysłanie linku do raportu. <em>Podstawa:</em> wykonanie umowy, o którą prosisz (art. 6 ust. 1 lit. b RODO). <em>Okres:</em> 30 dni, potem usuwamy zlecenie, a link przestaje działać.</li>
+      <li><strong>Zlecenie audytu</strong>: link do raportu, wersja zaakceptowanego regulaminu, czas zlecenia i pierwszego otwarcia raportu, a jeśli go podasz, także adres e-mail i czas wysyłki. <em>Cel:</em> wykonanie audytu, pokazanie raportu i, gdy podasz e-mail, wysłanie na niego linku. <em>Podstawa:</em> wykonanie umowy, o którą prosisz (art. 6 ust. 1 lit. b RODO). <em>Okres:</em> 30 dni, potem usuwamy zlecenie, a link przestaje działać.</li>
       <li><strong>Zgoda na wiadomości</strong> (tylko jeśli zaznaczysz osobne, dobrowolne pole): adres e-mail, dokładna treść zgody, data i adres IP z chwili jej wyrażenia. <em>Cel:</em> wysyłanie przypomnień o ponownym pomiarze oraz informacji o nowych funkcjach i usługach WebMeter. <em>Podstawa:</em> Twoja zgoda (art. 6 ust. 1 lit. a RODO oraz art. 398 Prawa komunikacji elektronicznej). <em>Okres:</em> do wycofania zgody. Wycofasz ją jednym kliknięciem w linku z każdej wiadomości albo pisząc na {site.email}. Po wycofaniu usuwamy te dane.</li>
       <li><strong>Ochrona przed nadużyciami</strong>: skrót adresu IP do limitu zleceń na dobę. Sól skrótu losujemy codziennie i trzymamy tylko w pamięci serwera, nigdzie jej nie zapisujemy, więc po zmianie doby skrótu nie da się już powiązać z adresem IP. <em>Podstawa:</em> prawnie uzasadniony interes, czyli ochrona usługi przed nadużyciami (art. 6 ust. 1 lit. f RODO). <em>Okres:</em> skrót w zleceniu usuwamy po 2 dniach.</li>
       <li><strong>Szybkie narzędzia</strong> (np. test SSL, sprawdzenie WordPressa): nie zapisujemy ani adresu badanej strony, ani wyniku. Do limitu użyć trzymamy przez godzinę, tylko w pamięci serwera, skrót adresu IP liczony tak samo jak wyżej.</li>
@@ -72,7 +72,7 @@ import { site } from '../lib/site';
     <p>Napisz na <a href={`mailto:${site.email}`}>{site.email}</a>. Odpowiadamy bez zbędnej zwłoki, najpóźniej w ciągu miesiąca.</p>
 
     <h2>10. Czy musisz podać dane</h2>
-    <p>Podanie adresu e-mail jest dobrowolne, ale bez niego nie wyślemy linku do raportu i nie przyjmiemy zlecenia. Zgoda na wiadomości jest całkowicie dobrowolna i nie wpływa na otrzymanie raportu. Szybkie narzędzia działają bez podawania jakichkolwiek danych.</p>
+    <p>Podanie adresu e-mail jest dobrowolne. Raport otwiera się od razu w przeglądarce, a e-mail służy tylko do wysłania kopii linku. Zgoda na wiadomości jest całkowicie dobrowolna i nie wpływa na otrzymanie raportu. Szybkie narzędzia działają bez podawania jakichkolwiek danych.</p>
 
     <h2>11. Dzieci</h2>
     <p>Serwis nie jest skierowany do osób poniżej 16 lat. Jeśli dziecko podało nam swój adres e-mail, napisz do nas, a usuniemy go.</p>
