@@ -5,7 +5,7 @@ export const site = {
   nazwaKrotka: 'WebMeter',
   // Profile serwisu i autora (schema.org sameAs): Google łączy je w jeden byt.
   profileSerwisu: ['https://github.com/benoirczar-ml/webmeter'] as string[],
-  profileAutora: ['https://github.com/benoirczar-ml'] as string[],
+  profileAutora: ['https://github.com/benoirczar-ml', 'https://www.linkedin.com/in/jaroslaw-kata/'] as string[],
   url: 'https://webmeter.pl',
   administrator: 'Jarosław Kata',
   email: 'kontakt@webmeter.pl',
