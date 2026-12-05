@@ -85,7 +85,7 @@ const ld = {
   publisher: { '@type': 'Organization', name: site.nazwa, url: site.url },
 };
 ---
-<Base title="Jak mierzymy: metodologia audytu · WebMeter" description={`Każde sprawdzenie audytu WebMeter z wagą, progami i źródłem danych. Jak liczymy wynik, czego nie mierzymy i historia wersji (obecnie ${WERSJA}).`}>
+<Base title="Jak mierzymy: metodologia audytu · WebMeter.pl" description={`Każde sprawdzenie audytu WebMeter z wagą, progami i źródłem danych. Jak liczymy wynik, czego nie mierzymy i historia wersji (obecnie ${WERSJA}).`}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <Prose kicker="Metodologia" tytul="Jak mierzymy" aktualizacja={site.regulaminWersja}>
     <p>Wynik WebMeter liczymy według jawnych reguł, bez sztucznej inteligencji i bez ręcznych poprawek. Poniżej każde sprawdzenie z wagą i progami. Obecna wersja metodologii: <strong>{WERSJA}</strong>. Każdy raport pokazuje wersję, według której go policzono.</p>

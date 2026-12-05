@@ -1,0 +1,13 @@
+{
+  "name": "WebMeter.pl: bezpłatny audyt strony",
+  "short_name": "WebMeter.pl",
+  "lang": "pl",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0B0F14",
+  "theme_color": "#0B0F14",
+  "icons": [
+    { "src": "/ikona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/ikona-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

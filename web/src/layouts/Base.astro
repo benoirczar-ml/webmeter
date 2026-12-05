@@ -32,13 +32,14 @@ const obraz = new URL(existsSync(`${process.cwd()}/public/og/${slug}.png`) ? `/o
   <link rel="canonical" href={canonical}>
   {noindex ? <meta name="robots" content="noindex, nofollow"> : <meta name="robots" content="max-image-preview:large, max-snippet:-1">}
   <meta name="theme-color" content="#0B0F14">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   {fonty.map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pl_PL">
-  <meta property="og:site_name" content="WebMeter">
+  <meta property="og:site_name" content={site.nazwa}>
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:url" content={canonical}>

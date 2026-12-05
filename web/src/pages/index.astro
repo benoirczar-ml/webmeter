@@ -36,9 +36,9 @@ const faq = [
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', '@id': `${site.url}/#serwis`, name: site.nazwa, url: site.url, inLanguage: 'pl', publisher: { '@id': `${site.url}/#organizacja` } },
-    { '@type': 'Organization', '@id': `${site.url}/#organizacja`, name: site.nazwa, url: site.url, logo: `${site.url}/ikona-512.png`, email: site.email,
-      founder: { '@type': 'Person', '@id': `${site.url}/o-webmeter#autor`, name: site.administrator } },
+    { '@type': 'WebSite', '@id': `${site.url}/#serwis`, name: site.nazwa, alternateName: site.nazwaKrotka, url: site.url, inLanguage: 'pl', publisher: { '@id': `${site.url}/#organizacja` } },
+    { '@type': 'Organization', '@id': `${site.url}/#organizacja`, name: site.nazwa, alternateName: site.nazwaKrotka, url: site.url, logo: `${site.url}/ikona-512.png`, email: site.email, sameAs: site.profileSerwisu,
+      founder: { '@type': 'Person', '@id': `${site.url}/o-webmeter#autor`, name: site.administrator, sameAs: site.profileAutora } },
     { '@type': 'WebApplication', name: site.nazwa, url: site.url, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: 'pl',
       description: 'Bezpłatny audyt strony: szybkość, SEO, widoczność w AI, bezpieczeństwo, widoczność lokalna, dostępność i sklep internetowy.',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'PLN' } },
@@ -46,13 +46,13 @@ const jsonLd = {
   ],
 };
 ---
-<Base title="WebMeter: bezpłatny audyt strony internetowej" description="Darmowy audyt strony internetowej: szybkość, SEO, widoczność w AI, bezpieczeństwo, widoczność lokalna i dostępność. Raport z listą poprawek od razu.">
+<Base title="WebMeter.pl: bezpłatny audyt strony internetowej" description="Darmowy audyt strony i sklepu: szybkość, SEO, widoczność w AI, bezpieczeństwo, WordPress, dostępność. Bez rejestracji, raport od razu i w PDF.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <div class="wrap hero">
     <section class="intro" aria-labelledby="h1">
       <p class="kicker">Bezpłatny audyt strony</p>
       <h1 id="h1">Zmierz, jak Twoją stronę widzą Google, ludzie i AI.</h1>
-      <p class="lead">Pięć obszarów w jednym raporcie: szybkość i SEO, widoczność w AI, bezpieczeństwo, widoczność lokalna i dostępność. Przy każdym problemie piszemy, jak go naprawić.</p>
+      <p class="lead">Sześć obszarów w jednym raporcie: szybkość i SEO, widoczność w AI, bezpieczeństwo (z WordPressem i PHP), widoczność lokalna, dostępność i wymogi prawne sklepu. Przy każdym problemie piszemy, jak go naprawić.</p>
       <ScanForm />
     </section>
     <aside class="card" aria-label="Przykładowy raport">

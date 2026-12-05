@@ -8,14 +8,14 @@ const ld = {
   '@graph': [
     { '@type': 'AboutPage', '@id': `${site.url}/o-webmeter`, url: `${site.url}/o-webmeter`, name: 'O WebMeter: kto za tym stoi', inLanguage: 'pl',
       about: { '@id': `${site.url}/#organizacja` }, mainEntity: { '@id': `${site.url}/o-webmeter#autor` } },
-    { '@type': 'Person', '@id': `${site.url}/o-webmeter#autor`, name: site.administrator, url: `${site.url}/o-webmeter`, email: site.email,
+    { '@type': 'Person', '@id': `${site.url}/o-webmeter#autor`, name: site.administrator, url: `${site.url}/o-webmeter`, email: site.email, sameAs: site.profileAutora,
       hasCredential: { '@type': 'EducationalOccupationalCredential', name: 'Technik informatyk', credentialCategory: 'kwalifikacja zawodowa' },
       knowsAbout: ['bezpieczeństwo stron internetowych', 'SEO techniczne', 'wydajność stron', 'administracja serwerami', 'WordPress', 'dostępność cyfrowa'] },
-    { '@type': 'Organization', '@id': `${site.url}/#organizacja`, name: site.nazwa, url: site.url, founder: { '@id': `${site.url}/o-webmeter#autor` } },
+    { '@type': 'Organization', '@id': `${site.url}/#organizacja`, name: site.nazwa, alternateName: site.nazwaKrotka, url: site.url, sameAs: site.profileSerwisu, founder: { '@id': `${site.url}/o-webmeter#autor` } },
   ],
 };
 ---
-<Base title="Kto za tym stoi · WebMeter" description="Kto tworzy WebMeter, dlaczego serwis jest bezpłatny, jak jest zbudowany i z czego nie korzysta: bez reklam, bez śledzenia, z jawną metodologią.">
+<Base title="Kto za tym stoi · WebMeter.pl" description="Kto tworzy WebMeter, dlaczego serwis jest bezpłatny, jak jest zbudowany i z czego nie korzysta: bez reklam, bez śledzenia, z jawną metodologią.">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <Prose kicker="O serwisie" tytul="Kto za tym stoi">
     <p>WebMeter tworzy i prowadzi <strong>{site.administrator}</strong>, technik informatyk z egzaminem zawodowym z obsługi sieciowych systemów operacyjnych. Sam napisał skaner i wszystkie narzędzia, sam postawił i zabezpieczył serwer i sam odpowiada za to, co serwis mierzy i jak to opisuje. Kontakt bez pośredników: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>

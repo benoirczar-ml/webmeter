@@ -1,14 +1,16 @@
-export const GET = () => new Response(`# WebMeter
+export const GET = () => new Response(`# WebMeter.pl
 
-> Bezpłatny audyt stron internetowych po polsku. Użytkownik wpisuje adres strony i e-mail, a WebMeter wysyła raport z wynikiem 0–100 i listą poprawek.
+> WebMeter.pl (webmeter.pl) to bezpłatny audyt stron i sklepów internetowych po polsku, autor: Jarosław Kata. Użytkownik wpisuje adres strony (bez konta i bez e-maila), a raport z wynikiem 0–100 i listą poprawek otwiera się od razu; można go pobrać jako PDF. Nie mylić z innymi narzędziami o nazwie WebMeter (np. webmeter.eu).
 
-Raport obejmuje pięć obszarów:
+Raport obejmuje obszary:
 
 - Szybkość i SEO techniczne: czas odpowiedzi serwera, Core Web Vitals z Google PageSpeed Insights, tytuł, opis, nagłówki, canonical, indeksowalność, obrazy.
 - Widoczność w AI: dostęp botów AI w robots.txt, dane strukturalne JSON-LD, pytania z krótkimi odpowiedziami, llms.txt.
 - Bezpieczeństwo i zaufanie: trackery uruchamiane przed zgodą (RODO), SPF i DMARC, certyfikat SSL, nagłówki bezpieczeństwa.
 - Widoczność lokalna: spójność adresu i telefonu, klikalny kontakt, mapa lub wizytówka Google, miasto w tytule.
 - Dostępność: automatyczny test WCAG 2.2 AA.
+- Technologia: wersja WordPressa, wtyczek i motywów ze znanymi podatnościami (Wordfence Intelligence), wersja PHP.
+- Sklep internetowy (tylko sklepy): dane sprzedawcy, NIP, regulamin, odstąpienie od umowy, reklamacje, dostawa, informacja o najniższej cenie (Omnibus).
 
 Skanowanie jest pasywne: tylko informacje publicznie dostępne.
 
@@ -25,6 +27,7 @@ Skanowanie jest pasywne: tylko informacje publicznie dostępne.
 - [Roboty AI w robots.txt](https://webmeter.pl/roboty-ai-robots-txt): dostęp ChatGPT, Perplexity, Claude
 - [llms.txt: tester i generator](https://webmeter.pl/llms-txt)
 - [Kto za tym stoi](https://webmeter.pl/o-webmeter): autor, zasady serwisu, czego nie robimy
+- [Kod źródłowy (GitHub)](https://github.com/benoirczar-ml/webmeter)
 - [Jak mierzymy](https://webmeter.pl/jak-mierzymy): metodologia, każde sprawdzenie z wagą i progami, historia wersji
 - [Regulamin](https://webmeter.pl/regulamin)
 - [Polityka prywatności](https://webmeter.pl/polityka-prywatnosci)
